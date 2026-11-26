@@ -1,0 +1,6 @@
+dist/
+.local/
+.openai/hosting.json
+node_modules/
+outputs/
+*.tar.gz

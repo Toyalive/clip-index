@@ -1,0 +1,11 @@
+{
+  "name": "片笺",
+  "image": "mcr.microsoft.com/devcontainers/javascript-node:24-bookworm",
+  "postCreateCommand": "npm ci",
+  "postStartCommand": "mkdir -p .local && (nohup npm run preview:local > .local/codespaces-preview.log 2>&1 < /dev/null &)",
+  "forwardPorts": [4173, 5173],
+  "portsAttributes": {
+    "4173": { "label": "片笺网站预览", "onAutoForward": "notify" },
+    "5173": { "label": "片笺开发与调试", "onAutoForward": "notify" }
+  }
+}

@@ -1,0 +1,1 @@
+ALTER TABLE items ADD COLUMN details TEXT NOT NULL DEFAULT '{}';

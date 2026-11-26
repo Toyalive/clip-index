@@ -1,0 +1,14 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "片笺 · 调试前端和后端",
+      "type": "node",
+      "request": "launch",
+      "program": "${workspaceFolder}/preview.mjs",
+      "args": ["--vite"],
+      "cwd": "${workspaceFolder}",
+      "console": "integratedTerminal"
+    }
+  ]
+}

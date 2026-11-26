@@ -1,0 +1,9 @@
+{
+  "version": "7",
+  "dialect": "sqlite",
+  "entries": [
+    {"idx": 0, "version": "6", "when": 1795449600000, "tag": "0000_library", "breakpoints": true},
+    {"idx": 1, "version": "6", "when": 1795449601000, "tag": "0001_details", "breakpoints": true},
+    {"idx": 2, "version": "6", "when": 1795449602000, "tag": "0002_folder_removal", "breakpoints": true}
+  ]
+}
