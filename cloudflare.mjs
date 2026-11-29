@@ -8,27 +8,28 @@ function loginPage(status = 200) {
   const error = status === 401 ? '<p class="error" role="alert">口令有误，请重新输入。</p>' : "";
   return new Response(`<!doctype html><html lang="zh-CN"><head>
     <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-    <meta name="color-scheme" content="dark"><meta name="theme-color" content="#08080a"><title>登录 · 片笺</title>
+    <meta name="color-scheme" content="dark"><meta name="theme-color" content="#0a0f14"><title>登录 · 片笺</title>
     <style>
       *{box-sizing:border-box}
-      body{margin:0;display:grid;place-items:center;min-height:100svh;padding:24px;background:#08080a;color:#f5f6f8;font:15px/1.55 "Inter","PingFang SC","Microsoft YaHei UI",system-ui,sans-serif;overflow:hidden}
-      body::before{content:"";position:fixed;inset:-20% -10% auto;height:75vh;background:radial-gradient(ellipse at 50% 0%,rgba(237,246,56,.11),transparent 52%),radial-gradient(ellipse at 18% 45%,rgba(86,240,200,.07),transparent 42%);pointer-events:none}
-      main{position:relative;width:min(25rem,100%);padding:32px 28px;border-radius:28px;background:rgba(19,20,25,.82);border:1px solid rgba(255,255,255,.1);box-shadow:inset 0 1px 0 rgba(255,255,255,.09),0 28px 80px rgba(0,0,0,.65);backdrop-filter:blur(24px) saturate(140%)}
-      .badge{display:inline-flex;align-items:center;gap:10px;margin-bottom:22px}
-      .mark{display:grid;place-items:center;width:42px;height:42px;border-radius:14px;background:#edf638;color:#09090b;box-shadow:0 8px 24px rgba(237,246,56,.22)}
-      .mark svg{width:22px;height:22px;display:block}
+      body{margin:0;display:grid;place-items:center;min-height:100svh;padding:24px;background:radial-gradient(ellipse 90% 80% at 14% 10%,#103e47 0%,transparent 55%),radial-gradient(ellipse 75% 75% at 86% 24%,#4c2918 0%,transparent 54%),radial-gradient(ellipse 70% 70% at 50% 96%,#1d172a 0%,transparent 58%),#080c11;color:#fff;font:15px/1.55 "SF Pro Text","Inter","PingFang SC","Microsoft YaHei UI",system-ui,sans-serif;overflow:hidden}
+      body::before{content:"";position:fixed;inset:0;background:radial-gradient(circle at 20% 18%,rgba(28,154,164,.32),transparent 42%),radial-gradient(circle at 82% 32%,rgba(218,118,50,.26),transparent 40%),radial-gradient(circle at 46% 88%,rgba(164,72,118,.18),transparent 42%);filter:blur(60px);pointer-events:none}
+      main{position:relative;width:min(25rem,100%);padding:34px 28px;border-radius:32px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.18);box-shadow:inset 0 1px 0 rgba(255,255,255,.26),0 30px 90px rgba(0,0,0,.62);backdrop-filter:blur(36px) saturate(185%);-webkit-backdrop-filter:blur(36px) saturate(185%)}
+      .badge{display:inline-flex;align-items:center;gap:12px;margin-bottom:22px}
+      .mark{display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.24);color:#fff;box-shadow:inset 0 1px 0 rgba(255,255,255,.32),0 10px 26px rgba(0,0,0,.38)}
+      .mark svg{width:20px;height:20px;display:block}
       .title-wrap{display:grid;gap:2px}
-      h1{font-size:22px;font-weight:750;letter-spacing:-.04em;margin:0;line-height:1.15}
-      .sub{font-size:11px;letter-spacing:.14em;color:#8e93a2;font-weight:600}
-      p.desc{margin:0 0 22px;color:#9ea3b2;font-size:14px}
+      h1{font-size:22px;font-weight:700;letter-spacing:-.035em;margin:0;line-height:1.15}
+      .sub{font-size:10.5px;letter-spacing:.16em;color:rgba(255,255,255,.55);font-weight:600}
+      p.desc{margin:0 0 22px;color:rgba(255,255,255,.72);font-size:14px}
       form{display:grid;gap:14px}
-      label{display:grid;gap:8px;font-size:13px;font-weight:600;color:#cfd3de}
-      input{width:100%;min-height:48px;padding:10px 16px;font:inherit;color:#f5f6f8;background:rgba(9,10,13,.75);border:1px solid rgba(255,255,255,.12);border-radius:14px;outline:none;transition:border-color .18s,box-shadow .18s}
-      input:focus{border-color:#edf638;box-shadow:0 0 0 3px rgba(237,246,56,.16)}
-      button{margin-top:4px;width:100%;min-height:50px;padding:0 20px;font:700 15px/1 inherit;border:0;border-radius:999px;background:#edf638;color:#09090b;cursor:pointer;box-shadow:0 10px 28px rgba(237,246,56,.2);transition:transform .18s,background .18s}
-      button:hover{background:#f7ff5c;transform:translateY(-1px)}
-      button:active{transform:translateY(0)}
-      .error{margin:0;padding:10px 14px;border-radius:12px;background:rgba(255,94,108,.12);border:1px solid rgba(255,94,108,.28);color:#ff9ba4;font-size:13px}
+      label{display:grid;gap:8px;font-size:13px;font-weight:580;color:rgba(255,255,255,.82)}
+      input{width:100%;min-height:50px;padding:10px 18px;font:inherit;color:#fff;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.16);border-radius:999px;outline:none;transition:border-color .18s,background .18s,box-shadow .18s}
+      input::placeholder{color:rgba(255,255,255,.46)}
+      input:focus{border-color:rgba(255,255,255,.44);background:rgba(255,255,255,.12);box-shadow:0 0 0 4px rgba(255,255,255,.1)}
+      button{margin-top:4px;width:100%;min-height:50px;padding:0 20px;font:680 15px/1 inherit;border:0;border-radius:999px;background:#fff;color:#0a0f14;cursor:pointer;box-shadow:0 12px 30px -6px rgba(0,0,0,.48),0 0 24px rgba(255,255,255,.22);transition:transform .2s,background .18s}
+      button:hover{background:#f0f5f8;transform:translateY(-1px)}
+      button:active{transform:translateY(0) scale(.985)}
+      .error{margin:0;padding:10px 14px;border-radius:14px;background:rgba(255,94,108,.18);border:1px solid rgba(255,128,139,.34);color:#ffc2c8;font-size:13px}
     </style></head>
     <body><main>
       <div class="badge">

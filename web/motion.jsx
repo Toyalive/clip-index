@@ -52,7 +52,7 @@ function CoverLabels({ card }) {
     label: "#" + tag, key: "tag:" + tag, attrs: { "data-tag": tag, "aria-pressed": card.activeTag === tag }
   }));
   const folder = card.folder ? [{ label: card.folder, key: "folder", attrs: { "data-view": card.folderId } }] : [];
-  const labels = [...kinds.slice(0, 1), ...folder, ...tags, ...kinds.slice(1)];
+  const labels = [...folder, ...kinds.slice(0, 1), ...tags, ...kinds.slice(1)];
   if (!labels.length) return card.image ? <div className="cover-labels"><span className="cover-chip">图片</span></div> : null;
   const chip = ({ key, label, attrs }) => (
     <button className="cover-chip" key={key} type="button" title={label} {...attrs}>{label}</button>
@@ -76,17 +76,26 @@ function EmptyIllustration() {
   return (
     <div className="empty-art" aria-hidden="true">
       <svg viewBox="0 0 220 156" fill="none" xmlns="http://www.w3.org/2000/svg">
-        <rect x="24" y="34" width="62" height="78" rx="14" transform="rotate(-8 24 34)" fill="#16171d" stroke="#2f323d" strokeWidth="1.5" />
-        <rect x="134" y="32" width="62" height="78" rx="14" transform="rotate(8 134 32)" fill="#16171d" stroke="#2f323d" strokeWidth="1.5" />
-        <rect x="64" y="18" width="92" height="114" rx="20" fill="#111217" stroke="#edf638" strokeWidth="1.75" />
-        <rect x="76" y="30" width="68" height="62" rx="12" fill="#1b1d25" />
-        <circle cx="110" cy="61" r="16" fill="#edf638" />
-        <path d="M106 54.5L117 61L106 67.5V54.5Z" fill="#09090b" />
-        <rect x="76" y="102" width="44" height="7" rx="3.5" fill="#f4f5f7" fillOpacity="0.86" />
-        <rect x="76" y="114" width="28" height="5" rx="2.5" fill="#8b90a0" fillOpacity="0.55" />
-        <circle cx="42" cy="20" r="3" fill="#edf638" />
-        <circle cx="188" cy="126" r="2.5" fill="#56f0c8" />
-        <circle cx="32" cy="130" r="2" fill="#ff7aa2" />
+        <defs>
+          <linearGradient id="glassCard" x1="64" y1="18" x2="156" y2="132" gradientUnits="userSpaceOnUse">
+            <stop stopColor="#ffffff" stopOpacity="0.18" />
+            <stop offset="1" stopColor="#ffffff" stopOpacity="0.04" />
+          </linearGradient>
+          <radialGradient id="orbGlow" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(110 64) rotate(90) scale(52)">
+            <stop stopColor="#38d2d2" stopOpacity="0.34" />
+            <stop offset="0.6" stopColor="#d97b3b" stopOpacity="0.18" />
+            <stop offset="1" stopColor="#0a0f14" stopOpacity="0" />
+          </radialGradient>
+        </defs>
+        <circle cx="110" cy="76" r="64" fill="url(#orbGlow)" />
+        <rect x="24" y="34" width="62" height="82" rx="18" transform="rotate(-9 24 34)" fill="#ffffff" fillOpacity="0.05" stroke="#ffffff" strokeOpacity="0.16" strokeWidth="1.2" />
+        <rect x="134" y="30" width="62" height="82" rx="18" transform="rotate(9 134 30)" fill="#ffffff" fillOpacity="0.05" stroke="#ffffff" strokeOpacity="0.16" strokeWidth="1.2" />
+        <rect x="64" y="16" width="92" height="120" rx="24" fill="url(#glassCard)" stroke="#ffffff" strokeOpacity="0.28" strokeWidth="1.4" />
+        <rect x="76" y="28" width="68" height="62" rx="15" fill="#091118" fillOpacity="0.55" />
+        <circle cx="110" cy="59" r="16" fill="#ffffff" fillOpacity="0.96" />
+        <path d="M106 52.5L117 59L106 65.5V52.5Z" fill="#0b0f14" />
+        <rect x="76" y="102" width="46" height="7" rx="3.5" fill="#ffffff" fillOpacity="0.88" />
+        <rect x="76" y="115" width="30" height="5" rx="2.5" fill="#ffffff" fillOpacity="0.42" />
       </svg>
     </div>
   );
@@ -103,10 +112,10 @@ function MotionTile({ card, index, symbols }) {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches || !element?.animate) return;
     const entrance = element.animate(
       [
-        { opacity: 0.14, transform: "translateY(16px) scale(.985)" },
+        { opacity: 0.08, transform: "translateY(18px) scale(.975)" },
         { opacity: 1, transform: "translateY(0) scale(1)" }
       ],
-      { duration: 440, delay: Math.min(index, 11) * 30, easing: "cubic-bezier(.2,.75,.2,1)", fill: "backwards" }
+      { duration: 480, delay: Math.min(index, 11) * 32, easing: "cubic-bezier(.16,1,.3,1)", fill: "backwards" }
     );
     return () => entrance.cancel();
   }, [index]);
@@ -126,15 +135,18 @@ function MotionTile({ card, index, symbols }) {
   };
 
   return (
-    <article className={"video-card motion-tile" + (card.starred ? " is-starred" : "")} ref={tile}>
+    <article
+      className={"video-card motion-tile" + (card.starred ? " is-starred" : "")}
+      ref={tile}
+      onPointerEnter={startPreview}
+      onPointerLeave={endPreview}
+    >
       <div className="cover-frame">
         <button
           className="video-cover"
           aria-label={"查看 " + card.title}
           data-action="detail"
           data-id={card.id}
-          onPointerEnter={startPreview}
-          onPointerLeave={endPreview}
           onClick={endPreview}
         >
           <span className="cover-layer" dangerouslySetInnerHTML={{ __html: card.cover }} />
@@ -153,82 +165,96 @@ function MotionTile({ card, index, symbols }) {
               onError={endPreview}
             />
           )}
+          <span className="tile-scrim" aria-hidden="true" />
           <span className="tile-edge" aria-hidden="true" />
-          <span className="tile-chips">
+        </button>
+
+        <div className="tile-top-bar">
+          <div className="tile-top-meta">
             <span className={"platform-badge video-badge " + card.platform}>
               <Icon html={symbols[card.platform]} />
               <span>{card.platformName}</span>
             </span>
-          </span>
-          {card.playable && (
-            <span className="card-play" title="支持站内播放">
-              <Icon html={symbols.play} />
-            </span>
-          )}
-        </button>
-
-        <button
-          type="button"
-          className="tile-star-btn"
-          aria-pressed={card.starred}
-          aria-label={card.starred ? "取消星标 " + card.title : "星标 " + card.title}
-          title={card.starred ? "取消星标" : "星标"}
-          data-action="star"
-          data-id={card.id}
-        >
-          <Icon html={symbols.star} />
-        </button>
-
-        <CoverLabels card={card} />
-      </div>
-
-      <div className="tile-caption">
-        <h3>
-          <button className="card-title" title={card.title} data-action="detail" data-id={card.id}>
-            {card.title}
-          </button>
-        </h3>
-        {card.note && <p className="card-note" title={card.note}>{card.note}</p>}
-        <div className="card-bottom">
-          <div className="card-meta">
-            {card.authorKey ? (
-              <button className="author-link" data-author-page={card.authorKey}>
-                <span className={"author-monogram " + card.platform} aria-hidden="true">
-                  {card.author.replace(/^@/, "").slice(0, 1).toUpperCase()}
-                  {card.avatar && <img data-author-avatar src={card.avatar} alt="" loading="lazy" decoding="async" />}
-                </span>
-                <span className="author-name">{card.author}</span>
-              </button>
-            ) : (
-              <span className="card-folder">{card.folder || "待整理"}</span>
-            )}
             {card.date && (
-              <time dateTime={card.dateTime} title={card.dateLabel} aria-label={card.dateLabel + " " + card.date}>
+              <time className="tile-date" dateTime={card.dateTime} title={card.dateLabel} aria-label={card.dateLabel + " " + card.date}>
                 {card.date}
               </time>
             )}
           </div>
-          <details className="card-menu">
-            <summary className="icon-button" aria-label={"管理 " + card.title} title="更多操作">
-              <Icon html={symbols.menu} />
-            </summary>
-            <div className="card-menu-panel">
-              <button aria-pressed={card.starred} data-action="star" data-id={card.id}>
-                <Icon html={symbols.star} />{card.starred ? "取消星标" : "星标"}
-              </button>
-              <button data-action="edit" data-id={card.id}>
-                <Icon html={symbols.edit} />编辑收藏
-              </button>
-              {card.url && (
-                <a href={card.url} target="_blank" rel="noopener noreferrer">
-                  <Icon html={symbols.external} />打开原帖
-                </a>
-              )}
-              <button className="remove-card" data-action="remove" data-id={card.id}>
-                <Icon html={symbols.trash} />取消收藏
-              </button>
+
+          <div className="tile-top-actions">
+            <button
+              type="button"
+              className="tile-orb-btn tile-star-btn"
+              aria-pressed={card.starred}
+              aria-label={card.starred ? "取消星标 " + card.title : "星标 " + card.title}
+              title={card.starred ? "取消星标" : "星标"}
+              data-action="star"
+              data-id={card.id}
+            >
+              <Icon html={symbols.star} />
+            </button>
+
+            <details className="card-menu">
+              <summary className="tile-orb-btn" aria-label={"管理 " + card.title} title="更多操作">
+                <Icon html={symbols.menu} />
+              </summary>
+              <div className="card-menu-panel">
+                <button aria-pressed={card.starred} data-action="star" data-id={card.id}>
+                  <Icon html={symbols.star} />{card.starred ? "取消星标" : "星标"}
+                </button>
+                <button data-action="edit" data-id={card.id}>
+                  <Icon html={symbols.edit} />编辑收藏
+                </button>
+                {card.url && (
+                  <a href={card.url} target="_blank" rel="noopener noreferrer">
+                    <Icon html={symbols.external} />打开原帖
+                  </a>
+                )}
+                <button className="remove-card" data-action="remove" data-id={card.id}>
+                  <Icon html={symbols.trash} />取消收藏
+                </button>
+              </div>
+            </details>
+          </div>
+        </div>
+
+        <div className="tile-overlay">
+          <CoverLabels card={card} />
+
+          <div className="tile-overlay-main">
+            <div className="tile-overlay-copy">
+              <h3>
+                <button className="card-title" title={card.title} data-action="detail" data-id={card.id}>
+                  {card.title}
+                </button>
+              </h3>
+              <div className="card-meta">
+                {card.authorKey ? (
+                  <button className="author-link" data-author-page={card.authorKey}>
+                    <span className={"author-monogram " + card.platform} aria-hidden="true">
+                      {card.author.replace(/^@/, "").slice(0, 1).toUpperCase()}
+                      {card.avatar && <img data-author-avatar src={card.avatar} alt="" loading="lazy" decoding="async" />}
+                    </span>
+                    <span className="author-name">{card.author}</span>
+                  </button>
+                ) : (
+                  <span className="card-folder">{card.folder || "待整理"}</span>
+                )}
+              </div>
             </div>
-          </details>
+
+            <button
+              type="button"
+              className="card-open-orb"
+              aria-label={card.playable ? "播放 " + card.title : "查看 " + card.title}
+              title={card.playable ? "站内播放" : "查看详情"}
+              data-action="detail"
+              data-id={card.id}
+            >
+              <Icon html={card.playable ? symbols.play : symbols.next} />
+            </button>
+          </div>
         </div>
       </div>
     </article>

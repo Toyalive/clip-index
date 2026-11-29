@@ -44,7 +44,7 @@ const removeDialog = byId("remove-dialog");
 const organizer = byId("organizer");
 const renderGallery = createGallery(byId("directory"));
 const renderLibraryNavigation = createLibraryNavigation(byId("library-nav"));
-const gallerySymbols = Object.fromEntries(["ig", "dy", "local", "star", "edit", "external", "play", "trash", "menu"].map(name => [name, icon(name)]));
+const gallerySymbols = Object.fromEntries(["ig", "dy", "local", "star", "edit", "external", "play", "next", "trash", "menu"].map(name => [name, icon(name)]));
 const titleOf = item => item.title || platforms[item.platform] + " 视频";
 const mainSections = [
   ["all", "全部收藏", "library"], ["playable", "可播放", "play"], ["inbox", "待整理", "inbox"], ["stars", "星标", "star"]
@@ -239,7 +239,7 @@ function render() {
     byId("queue-" + platform).textContent = String(count);
   }
   const filteredState = state.view !== "all" || state.query || state.tag || state.platform !== "all" || state.media !== "all" || state.kinds.length || state.author;
-  byId("result-count").textContent = filtered.length + " 条";
+  byId("result-count").textContent = String(filtered.length);
   byId("sort").value = state.sort;
   byId("sort").options[0].disabled = !state.query;
   byId("clear-filters").hidden = !filteredState;
@@ -296,7 +296,7 @@ function renderCreatorStrip(items) {
       '" aria-pressed="' + (state.author === creator.key) + '" title="' + escaped(creator.label) + ' · ' + creator.count + ' 条收藏">' +
       '<span class="creator-ring ' + creator.platform + '"><span class="author-monogram ' + creator.platform + '">' +
       escaped(creator.initial) + (creator.avatar ? '<img data-author-avatar src="' + escaped(creator.avatar) + '" alt="" loading="lazy" decoding="async">' : '') +
-      '</span><span class="creator-count-badge">' + creator.count + '</span></span>' +
+      '</span></span>' +
       '<span class="creator-bubble-name">' + escaped(creator.label) + '</span></button>'
     ).join("") + '</div>';
 }
