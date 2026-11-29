@@ -252,6 +252,7 @@ test("imports Douyin work details and CDN media without a key from a public shor
     if (target.href === url) return new Response("<head></head>", { headers: { "Content-Type": "text/html" } });
     if (target.hostname === "api.amemv.com") {
       assert.equal(target.searchParams.get("aweme_id"), id);
+      assert.equal(init.redirect, "manual");
       assert.ok(!new Headers(init.headers).has("Authorization"));
       return Response.json({ status_code: 0, aweme_detail: {
         aweme_id: id, item_title: "完整标题", desc: "完整原帖正文 #话题", create_time: 1704067200,

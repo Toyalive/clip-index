@@ -228,7 +228,8 @@ async function douyinPublicDetail(itemId) {
       Accept: "application/json",
       "User-Agent": "Mozilla/5.0 (Linux; Android 13) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/123.0.0.0 Mobile Safari/537.36"
     },
-    redirect: "error", signal: AbortSignal.timeout(5000)
+    // Workers supports manual redirects. readPublicResponse rejects 3xx responses.
+    redirect: "manual", signal: AbortSignal.timeout(5000)
   });
   const data = JSON.parse(await readPublicResponse(response, "application/json"));
   const item = data?.aweme_detail;
