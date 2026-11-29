@@ -8,6 +8,8 @@ export function buildClient() {
 
 export async function readAssets(pathname) {
   const files = [
+    ["manifest.webmanifest", "application/manifest+json"], ["sw.js", "text/javascript; charset=utf-8"],
+    ...[180, 192, 512].map(size => ["icon-" + size + ".png", "image/png"]),
     ["index.html", "text/html; charset=utf-8"], ["style.css", "text/css; charset=utf-8"],
     ["app.js", "text/javascript; charset=utf-8"], ["links.js", "text/javascript; charset=utf-8"],
     ["media.js", "text/javascript; charset=utf-8"]
@@ -15,7 +17,7 @@ export async function readAssets(pathname) {
   const selected = pathname ? files.filter(([file]) => pathname === "/" + file) : files;
   return Object.fromEntries(await Promise.all(selected.map(async ([file, type]) => {
     const data = await readFile(new URL(file === "app.js" ? "./.local/client/app.js" : "./web/" + file, import.meta.url));
-    return ["/" + file, [type, data.toString("utf8")]];
+    return ["/" + file, type === "image/png" ? [type, null, data.toString("base64")] : [type, data.toString("utf8")]];
   })));
 }
 

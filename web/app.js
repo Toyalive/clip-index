@@ -1602,3 +1602,8 @@ document.addEventListener("click", event => {
 readRoute();
 render();
 load();
+if (location.protocol !== "file:" && window.isSecureContext && "serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("/sw.js").catch(error => console.warn("片笺安装服务启动失败", error));
+  });
+}

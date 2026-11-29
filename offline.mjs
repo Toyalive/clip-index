@@ -10,6 +10,7 @@ const [html, css, links, offline, app] = await Promise.all([
 const bridge = [links, offline].join("\n").replace(/^export /gm, "");
 const script = (bridge + "\n" + app).replace(/<\/script/gi, "<\\/script");
 const result = html
+  .replace(/\s*<link rel="(?:manifest|apple-touch-icon)"[^>]*>/g, "")
   .replace('<link rel="stylesheet" href="./style.css">', () => "<style>\n" + css + "</style>")
   .replace('<script src="./app.js" type="module"></script>', "")
   .replace("</body>", () => "<script>\n" + script + "</script>\n</body>");

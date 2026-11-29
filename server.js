@@ -197,7 +197,7 @@ export function createSite(assets) {
           "Cache-Control": base64 ? "public, max-age=86400" : "no-cache",
           "X-Content-Type-Options": "nosniff",
           "Referrer-Policy": "no-referrer",
-          "Content-Security-Policy": "default-src 'none'; script-src 'self' 'wasm-unsafe-eval' https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.8.1/dist/; worker-src 'self' blob:; style-src 'self'; img-src 'self' blob: data: https:; media-src 'self' blob: data: https:; connect-src 'self' https:; base-uri 'none'; form-action 'self'"
+          "Content-Security-Policy": "default-src 'none'; manifest-src 'self'; script-src 'self' 'wasm-unsafe-eval' https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.8.1/dist/; worker-src 'self' blob:; style-src 'self'; img-src 'self' blob: data: https:; media-src 'self' blob: data: https:; connect-src 'self' https:; base-uri 'none'; form-action 'self'"
         }
       });
     }
