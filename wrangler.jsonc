@@ -4,6 +4,9 @@
   "compatibility_date": "2026-11-29",
   "workers_dev": true,
   "preview_urls": false,
+  "routes": [
+    { "pattern": "clip.speedai.top", "custom_domain": true }
+  ],
   "build": { "command": "npm run build" },
   "d1_databases": [
     {
