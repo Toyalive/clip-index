@@ -23,8 +23,7 @@
 首次发布前，在 Cloudflare Workers 免费计划下建立名为 `clip-index` 的 D1 数据库。项目使用 `drizzle/` 下的迁移初始化数据库，PC 网页和手机 PWA 登录同一账号后从同一个 D1 收藏库读写。
 
 1. 完成 Wrangler 登录后运行 `npx wrangler d1 create clip-index --update-config=false`。已有同名数据库时使用现有数据库。
-2. 运行 `npm run deploy:cloudflare`，应用迁移并发布 Worker。
-3. 在 Worker 的 **Access** 页面保护 **All traffic**，仅允许片笺的使用者登录。认证生效前，Worker 会拒绝访问。
-4. 在 Worker 的 **Settings → Builds** 连接 `Toyalive/clip-index`，仅授权这个私有 GitHub 仓库。生产分支选择 `main`，部署命令填 `npm run deploy:cloudflare`。在部署配置中关闭分支预览构建。
+2. 运行 `npm run deploy:cloudflare`，应用迁移并发布 Worker。用 `npx wrangler secret put SITE_PASSWORD` 设置随机生成的长口令。访客需输入口令，认证会话保存在各自浏览器。部署环境缺少口令时站点暂停访问。
+3. 要启用自动部署，在 Worker 的 **Settings → Builds** 连接 `Toyalive/clip-index`，仅授权这个私有 GitHub 仓库。生产分支选择 `main`，部署命令填 `npm run deploy:cloudflare`，关闭分支预览构建。
 
 Cloudflare 使用独立数据库。本机的收藏记录和保存在浏览器里的视频文件需要单独迁移。
