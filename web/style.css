@@ -19,40 +19,40 @@
   --glass-sheet: rgba(11, 16, 22, 0.76);
   --glass-control: rgba(255, 255, 255, 0.08);
   --glass-control-hover: rgba(255, 255, 255, 0.15);
-  --glass-edge: rgba(255, 255, 255, 0.14);
-  --glass-edge-strong: rgba(255, 255, 255, 0.28);
-  --glass-specular: rgba(255, 255, 255, 0.22);
+  --glass-edge: rgba(255, 255, 255, 0.11);
+  --glass-edge-strong: rgba(255, 255, 255, 0.24);
+  --glass-specular: rgba(255, 255, 255, 0.16);
   --glass-inset: inset 0 1px 0 var(--glass-specular);
   --glass-blur: blur(32px) saturate(180%);
   --glass-blur-soft: blur(20px) saturate(160%);
 
   /* Crisp Editorial Typography & Ink */
   --ink: #ffffff;
-  --ink-secondary: rgba(255, 255, 255, 0.78);
-  --ink-muted: rgba(255, 255, 255, 0.56);
-  --ink-faint: rgba(255, 255, 255, 0.36);
+  --ink-secondary: rgba(255, 255, 255, 0.76);
+  --ink-muted: rgba(255, 255, 255, 0.52);
+  --ink-faint: rgba(255, 255, 255, 0.34);
   --ink-dark: #0a0f14;
 
   /* Focal Pure-White & Pearlescent Accents */
   --accent: #ffffff;
   --accent-hover: #f0f5f8;
-  --accent-soft: rgba(255, 255, 255, 0.16);
-  --accent-edge: rgba(255, 255, 255, 0.34);
+  --accent-soft: rgba(255, 255, 255, 0.14);
+  --accent-edge: rgba(255, 255, 255, 0.28);
   --pill-active-bg: #ffffff;
-  --pill-active-ink: #0a0f14;
+  --pill-active-ink: #0b1016;
   --teal-glow: #6ce5e8;
   --amber-glow: #f5b47c;
 
   /* Platform Subtle Glass Tints */
-  --ig-bg: rgba(255, 134, 178, 0.18);
+  --ig-bg: rgba(255, 134, 178, 0.16);
   --ig-ink: #ffc2d8;
-  --ig-edge: rgba(255, 164, 198, 0.34);
-  --dy-bg: rgba(108, 229, 232, 0.18);
+  --ig-edge: rgba(255, 164, 198, 0.28);
+  --dy-bg: rgba(108, 229, 232, 0.16);
   --dy-ink: #a8f4f6;
-  --dy-edge: rgba(128, 236, 238, 0.34);
-  --local-bg: rgba(245, 180, 124, 0.18);
+  --dy-edge: rgba(128, 236, 238, 0.28);
+  --local-bg: rgba(245, 180, 124, 0.16);
   --local-ink: #fce0c2;
-  --local-edge: rgba(245, 192, 144, 0.34);
+  --local-edge: rgba(245, 192, 144, 0.28);
 
   /* Semantic Status */
   --danger: #ff808b;
@@ -72,10 +72,10 @@
   --radius-2xl: 32px;
   --radius-pill: 999px;
 
-  /* Font Stacks */
-  --body: "SF Pro Text", "Inter", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei UI", system-ui, -apple-system, sans-serif;
-  --display: "SF Pro Display", "Inter", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei UI", system-ui, -apple-system, sans-serif;
-  --mono: "SF Mono", "JetBrains Mono", ui-monospace, Menlo, Consolas, monospace;
+  /* Refined Cross-Platform Font Stacks (No blocky faux-bold on Windows) */
+  --body: "SF Pro Text", "Segoe UI Variable", "Segoe UI", "PingFang SC", "HarmonyOS Sans SC", "MiSans", "Microsoft YaHei", system-ui, -apple-system, sans-serif;
+  --display: "SF Pro Display", "Segoe UI Variable Display", "Segoe UI", "PingFang SC", "HarmonyOS Sans SC", "MiSans", "Microsoft YaHei", system-ui, -apple-system, sans-serif;
+  --mono: "SF Mono", "Segoe UI", ui-monospace, sans-serif;
 
   /* Layout */
   --spread: min(calc(100% - 48px), 1520px);
@@ -89,7 +89,8 @@ html, body { min-height: 100%; margin: 0; overflow-x: clip; }
 body {
   background: var(--bg);
   color: var(--ink);
-  font: 14.5px/1.55 var(--body);
+  font: 400 14px/1.55 var(--body);
+  letter-spacing: 0.01em;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   text-rendering: optimizeLegibility;
@@ -178,32 +179,33 @@ main { flex: 1; padding-bottom: 40px; }
   align-items: center;
   justify-content: center;
   gap: 7px;
-  min-height: 40px;
-  padding: 0 18px;
+  min-height: 38px;
+  padding: 0 17px;
   white-space: nowrap;
   border-radius: var(--radius-pill);
   font-size: 13.5px;
-  font-weight: 600;
-  letter-spacing: -0.01em;
+  font-weight: 500;
+  letter-spacing: 0.015em;
   transition: background 0.2s ease, border-color 0.2s ease, color 0.2s ease, transform 0.22s var(--ease-spring), box-shadow 0.22s ease;
 }
 .primary {
   background: var(--accent);
   color: var(--ink-dark);
-  border: 1px solid rgba(255, 255, 255, 0.6);
-  box-shadow: 0 10px 28px -8px rgba(0, 0, 0, 0.45), 0 0 24px -4px rgba(255, 255, 255, 0.26);
+  font-weight: 600;
+  border: 1px solid rgba(255, 255, 255, 0.55);
+  box-shadow: 0 8px 24px -8px rgba(0, 0, 0, 0.42), 0 0 20px -4px rgba(255, 255, 255, 0.22);
 }
 .primary:hover:not(:disabled) {
   background: var(--accent-hover);
   transform: translateY(-1px);
-  box-shadow: 0 14px 32px -8px rgba(0, 0, 0, 0.52), 0 0 28px -2px rgba(255, 255, 255, 0.36);
+  box-shadow: 0 12px 28px -8px rgba(0, 0, 0, 0.5), 0 0 24px -2px rgba(255, 255, 255, 0.34);
 }
 .primary:active:not(:disabled) { transform: translateY(0) scale(0.975); }
-.primary svg { stroke-width: 2.1; }
+.primary svg { stroke-width: 1.9; }
 
 .secondary {
   background: var(--glass-control);
-  color: var(--ink);
+  color: rgba(255, 255, 255, 0.90);
   border: 1px solid var(--glass-edge);
   box-shadow: var(--glass-inset);
   -webkit-backdrop-filter: var(--glass-blur-soft);
@@ -219,8 +221,8 @@ main { flex: 1; padding-bottom: 40px; }
 .icon-button {
   display: inline-grid;
   place-items: center;
-  width: 40px;
-  height: 40px;
+  width: 38px;
+  height: 38px;
   border-radius: var(--radius-pill);
   flex: none;
   color: var(--ink-secondary);
@@ -253,7 +255,7 @@ main { flex: 1; padding-bottom: 40px; }
   border-radius: var(--radius-pill);
   color: var(--ink-secondary);
   font-size: 13px;
-  font-weight: 560;
+  font-weight: 500;
   transition: background 0.16s ease, color 0.16s ease;
 }
 .text-button:hover:not(:disabled) {
@@ -269,83 +271,71 @@ main { flex: 1; padding-bottom: 40px; }
   height: 24px;
   padding: 0 8px;
   border-radius: var(--radius-pill);
-  background: rgba(255, 255, 255, 0.13);
-  border: 1px solid rgba(255, 255, 255, 0.14);
-  color: rgba(255, 255, 255, 0.88);
-  font: 600 12px/1 var(--body);
+  background: rgba(255, 255, 255, 0.12);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  color: rgba(255, 255, 255, 0.86);
+  font: 500 12px/1 var(--body);
   font-variant-numeric: tabular-nums;
 }
 
 /* ==========================================================================
-   Module 1: Floating Frosted Glass Header
+   Module 1: Open-Air Floating Header + Single Frosted Nav Island
    ========================================================================== */
 .topbar {
   position: sticky;
   z-index: 20;
-  top: 16px;
-  margin-top: 18px;
+  top: 0;
+  margin-top: 6px;
   display: grid;
   grid-template-columns: 1fr auto 1fr;
   align-items: center;
   gap: 16px;
-  min-height: 64px;
-  padding: 8px 10px 8px 14px;
-  border-radius: var(--radius-pill);
-  background: rgba(16, 22, 30, 0.44);
-  border: 1px solid var(--glass-edge);
-  box-shadow: var(--glass-inset), var(--shadow-float);
-  -webkit-backdrop-filter: var(--glass-blur);
-  backdrop-filter: var(--glass-blur);
+  min-height: 68px;
+  padding: 12px 0;
+  background: transparent;
 }
 
 .brand {
   display: inline-flex;
   align-items: center;
-  gap: 11px;
+  gap: 10px;
   justify-self: start;
-  padding: 2px 8px 2px 2px;
+  padding: 4px 10px 4px 2px;
   border-radius: var(--radius-pill);
-  transition: opacity 0.18s ease;
+  transition: opacity 0.18s ease, transform 0.2s var(--ease-spring);
 }
-.brand:hover { opacity: 0.9; }
+.brand:hover { opacity: 0.88; }
 .brand-icon {
   display: grid;
   place-items: center;
-  width: 38px;
-  height: 38px;
-  border-radius: 50%;
-  background: rgba(255, 255, 255, 0.14);
-  border: 1px solid rgba(255, 255, 255, 0.22);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.34), 0 8px 20px -6px rgba(0, 0, 0, 0.45);
+  width: 34px;
+  height: 34px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.10);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.26), 0 8px 20px -8px rgba(0, 0, 0, 0.45);
+  -webkit-backdrop-filter: var(--glass-blur-soft);
+  backdrop-filter: var(--glass-blur-soft);
   color: #ffffff;
 }
-.brand-icon svg { width: 18px; height: 18px; }
-.brand-copy {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 1px;
-}
-.brand strong {
-  font: 700 17.5px/1.08 var(--display);
-  letter-spacing: -0.03em;
-  color: var(--ink);
-}
-.brand-sub {
-  font: 600 9.5px/1 var(--mono);
-  letter-spacing: 0.15em;
-  color: var(--ink-muted);
+.brand-icon svg { width: 19px; height: 19px; }
+.brand-title {
+  font: 600 18px/1 var(--display);
+  letter-spacing: 0.04em;
+  color: rgba(255, 255, 255, 0.96);
 }
 
-/* Segmented Floating Pill Library Nav */
+/* Single Sleek Frosted Glass Segmented Nav Island (Zero nested borders!) */
 #library-nav {
   display: block;
-  width: min(100%, 476px);
+  width: min(100%, 420px);
   padding: 4px;
   border-radius: var(--radius-pill);
-  background: rgba(0, 0, 0, 0.24);
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  box-shadow: inset 0 2px 8px rgba(0, 0, 0, 0.26);
+  background: rgba(255, 255, 255, 0.075);
+  border: 1px solid rgba(255, 255, 255, 0.13);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18), 0 16px 40px -16px rgba(0, 0, 0, 0.62);
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
 }
 .nav-track {
   position: relative;
@@ -363,35 +353,37 @@ main { flex: 1; padding-bottom: 40px; }
   border-radius: var(--radius-pill);
   pointer-events: none;
   background: var(--pill-active-bg);
-  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.3);
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.26);
   transition: transform 0.36s var(--ease-spring), width 0.36s var(--ease-spring);
 }
 .nav-button {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 6px;
+  gap: 5px;
   min-width: 0;
-  min-height: 38px;
-  padding: 0 12px;
+  min-height: 36px;
+  padding: 0 14px;
   border-radius: var(--radius-pill);
   white-space: nowrap;
-  font: 560 13px/1 var(--body);
-  color: var(--ink-secondary);
+  font: 500 13px/1 var(--body);
+  letter-spacing: 0.015em;
+  color: rgba(255, 255, 255, 0.72);
   transition: color 0.18s ease;
 }
-.nav-button svg { width: 14px; height: 14px; opacity: 0.85; }
-.nav-button:hover { color: #fff; }
+#library-nav .nav-button .inline-icon { display: none; }
+.nav-button svg { width: 14px; height: 14px; opacity: 0.82; }
+.nav-button:hover { color: #ffffff; }
 .nav-button[aria-current="page"] {
   color: var(--pill-active-ink);
-  font-weight: 680;
+  font-weight: 600;
 }
 .nav-count {
-  font: 600 11px/1 var(--body);
+  font: 500 11px/1 var(--body);
   font-variant-numeric: tabular-nums;
-  opacity: 0.6;
+  opacity: 0.52;
 }
-.nav-button[aria-current="page"] .nav-count { opacity: 0.68; }
+.nav-button[aria-current="page"] .nav-count { opacity: 0.58; }
 
 .top-actions {
   display: flex;
@@ -399,8 +391,26 @@ main { flex: 1; padding-bottom: 40px; }
   justify-content: flex-end;
   gap: 8px;
 }
-.top-actions .top-download { min-height: 38px; padding-inline: 14px; }
-.top-actions .top-download svg { width: 15px; height: 15px; }
+.top-actions .top-ghost {
+  background: transparent;
+  border-color: transparent;
+  box-shadow: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  color: rgba(255, 255, 255, 0.68);
+}
+.top-actions .top-ghost:hover {
+  background: rgba(255, 255, 255, 0.10);
+  border-color: rgba(255, 255, 255, 0.14);
+  color: #ffffff;
+}
+.top-actions .top-download {
+  min-height: 38px;
+  padding-inline: 15px;
+  background: rgba(255, 255, 255, 0.075);
+  border-color: rgba(255, 255, 255, 0.12);
+}
+.top-actions .top-download svg { width: 15px; height: 15px; opacity: 0.85; }
 .top-actions .primary { min-height: 38px; padding-inline: 17px; }
 .top-actions .primary svg { width: 15px; height: 15px; }
 
@@ -580,8 +590,8 @@ main { flex: 1; padding-bottom: 40px; }
   flex-wrap: wrap;
 }
 .collection-title h1 {
-  font: 700 clamp(24px, 2.4vw, 32px)/1.12 var(--display);
-  letter-spacing: -0.035em;
+  font: 600 clamp(22px, 2.2vw, 28px)/1.18 var(--display);
+  letter-spacing: -0.015em;
   color: var(--ink);
   overflow-wrap: anywhere;
 }
@@ -592,7 +602,7 @@ main { flex: 1; padding-bottom: 40px; }
   gap: 3px;
   padding: 4px;
   border-radius: var(--radius-pill);
-  background: rgba(255, 255, 255, 0.07);
+  background: rgba(255, 255, 255, 0.065);
   border: 1px solid var(--glass-edge);
   box-shadow: var(--glass-inset);
   -webkit-backdrop-filter: var(--glass-blur-soft);
@@ -607,7 +617,7 @@ main { flex: 1; padding-bottom: 40px; }
   border-radius: var(--radius-pill);
   color: var(--ink-secondary);
   white-space: nowrap;
-  font: 580 13px/1 var(--body);
+  font: 500 13px/1 var(--body);
   transition: background 0.18s ease, color 0.18s ease;
 }
 .platform-filter svg { width: 14px; height: 14px; }
@@ -615,8 +625,8 @@ main { flex: 1; padding-bottom: 40px; }
 .platform-filter[aria-pressed="true"] {
   background: var(--pill-active-bg);
   color: var(--pill-active-ink);
-  font-weight: 680;
-  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.28);
+  font-weight: 600;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.24);
 }
 
 /* ==========================================================================
@@ -1304,8 +1314,8 @@ summary.cover-chip::-webkit-details-marker { display: none; }
   overflow: hidden;
   max-width: 100%;
   text-align: left;
-  font: 700 18.5px/1.24 var(--display);
-  letter-spacing: -0.03em;
+  font: 600 17px/1.3 var(--display);
+  letter-spacing: -0.01em;
   color: #ffffff;
   text-shadow: 0 4px 18px rgba(0, 0, 0, 0.58);
   transition: opacity 0.16s ease;
@@ -2386,8 +2396,7 @@ dialog.artist-viewer { width: min(860px, calc(100% - 28px)); }
   :root { --spread: calc(100% - 32px); }
   .topbar {
     grid-template-columns: 1fr auto;
-    border-radius: 26px;
-    padding: 10px 12px;
+    padding: 10px 0;
     row-gap: 10px;
   }
   #library-nav {
@@ -2403,15 +2412,13 @@ dialog.artist-viewer { width: min(860px, calc(100% - 28px)); }
   main { padding-bottom: 104px; }
 
   .topbar {
-    top: 10px;
-    margin-top: 10px;
-    border-radius: 24px;
-    padding: 8px 10px;
-    gap: 8px;
+    position: static;
+    margin-top: 6px;
+    padding: 8px 0;
+    gap: 10px;
   }
-  .brand-icon { width: 34px; height: 34px; }
-  .brand strong { font-size: 16.5px; }
-  .brand-sub { display: none; }
+  .brand-icon { width: 32px; height: 32px; border-radius: 10px; }
+  .brand-title { font-size: 17px; }
   .top-actions .top-download span:last-child { display: none; }
   .top-actions .top-download { width: 36px; padding: 0; }
   .top-actions .primary { min-height: 36px; padding-inline: 14px; font-size: 13px; }
@@ -2419,7 +2426,6 @@ dialog.artist-viewer { width: min(860px, calc(100% - 28px)); }
 
   #library-nav { padding: 3px; }
   .nav-button { min-height: 34px; padding: 0 6px; gap: 4px; font-size: 12.5px; }
-  .nav-button svg { display: none; }
   .nav-count { font-size: 10.5px; }
 
   .command-deck { margin-top: 18px; margin-bottom: 20px; gap: 18px; }

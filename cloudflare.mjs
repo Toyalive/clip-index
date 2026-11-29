@@ -11,30 +11,28 @@ function loginPage(status = 200) {
     <meta name="color-scheme" content="dark"><meta name="theme-color" content="#0a0f14"><title>登录 · 片笺</title>
     <style>
       *{box-sizing:border-box}
-      body{margin:0;display:grid;place-items:center;min-height:100svh;padding:24px;background:radial-gradient(ellipse 90% 80% at 14% 10%,#103e47 0%,transparent 55%),radial-gradient(ellipse 75% 75% at 86% 24%,#4c2918 0%,transparent 54%),radial-gradient(ellipse 70% 70% at 50% 96%,#1d172a 0%,transparent 58%),#080c11;color:#fff;font:15px/1.55 "SF Pro Text","Inter","PingFang SC","Microsoft YaHei UI",system-ui,sans-serif;overflow:hidden}
+      body{margin:0;display:grid;place-items:center;min-height:100svh;padding:24px;background:radial-gradient(ellipse 90% 80% at 14% 10%,#103e47 0%,transparent 55%),radial-gradient(ellipse 75% 75% at 86% 24%,#4c2918 0%,transparent 54%),radial-gradient(ellipse 70% 70% at 50% 96%,#1d172a 0%,transparent 58%),#080c11;color:#fff;font:400 14.5px/1.55 "SF Pro Text","Segoe UI Variable","Segoe UI","PingFang SC","HarmonyOS Sans SC","Microsoft YaHei",system-ui,sans-serif;overflow:hidden}
       body::before{content:"";position:fixed;inset:0;background:radial-gradient(circle at 20% 18%,rgba(28,154,164,.32),transparent 42%),radial-gradient(circle at 82% 32%,rgba(218,118,50,.26),transparent 40%),radial-gradient(circle at 46% 88%,rgba(164,72,118,.18),transparent 42%);filter:blur(60px);pointer-events:none}
-      main{position:relative;width:min(25rem,100%);padding:34px 28px;border-radius:32px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.18);box-shadow:inset 0 1px 0 rgba(255,255,255,.26),0 30px 90px rgba(0,0,0,.62);backdrop-filter:blur(36px) saturate(185%);-webkit-backdrop-filter:blur(36px) saturate(185%)}
-      .badge{display:inline-flex;align-items:center;gap:12px;margin-bottom:22px}
-      .mark{display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.24);color:#fff;box-shadow:inset 0 1px 0 rgba(255,255,255,.32),0 10px 26px rgba(0,0,0,.38)}
-      .mark svg{width:20px;height:20px;display:block}
-      .title-wrap{display:grid;gap:2px}
-      h1{font-size:22px;font-weight:700;letter-spacing:-.035em;margin:0;line-height:1.15}
-      .sub{font-size:10.5px;letter-spacing:.16em;color:rgba(255,255,255,.55);font-weight:600}
-      p.desc{margin:0 0 22px;color:rgba(255,255,255,.72);font-size:14px}
+      main{position:relative;width:min(25rem,100%);padding:34px 28px;border-radius:32px;background:rgba(255,255,255,.075);border:1px solid rgba(255,255,255,.15);box-shadow:inset 0 1px 0 rgba(255,255,255,.22),0 30px 90px rgba(0,0,0,.62);backdrop-filter:blur(36px) saturate(185%);-webkit-backdrop-filter:blur(36px) saturate(185%)}
+      .badge{display:inline-flex;align-items:center;gap:11px;margin-bottom:20px}
+      .mark{display:grid;place-items:center;width:40px;height:40px;border-radius:13px;background:rgba(255,255,255,.11);border:1px solid rgba(255,255,255,.18);color:#fff;box-shadow:inset 0 1px 0 rgba(255,255,255,.28),0 10px 26px rgba(0,0,0,.38)}
+      .mark svg{width:21px;height:21px;display:block}
+      h1{font-size:21px;font-weight:600;letter-spacing:.04em;margin:0;line-height:1.15}
+      p.desc{margin:0 0 22px;color:rgba(255,255,255,.68);font-size:14px}
       form{display:grid;gap:14px}
-      label{display:grid;gap:8px;font-size:13px;font-weight:580;color:rgba(255,255,255,.82)}
-      input{width:100%;min-height:50px;padding:10px 18px;font:inherit;color:#fff;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.16);border-radius:999px;outline:none;transition:border-color .18s,background .18s,box-shadow .18s}
-      input::placeholder{color:rgba(255,255,255,.46)}
-      input:focus{border-color:rgba(255,255,255,.44);background:rgba(255,255,255,.12);box-shadow:0 0 0 4px rgba(255,255,255,.1)}
-      button{margin-top:4px;width:100%;min-height:50px;padding:0 20px;font:680 15px/1 inherit;border:0;border-radius:999px;background:#fff;color:#0a0f14;cursor:pointer;box-shadow:0 12px 30px -6px rgba(0,0,0,.48),0 0 24px rgba(255,255,255,.22);transition:transform .2s,background .18s}
+      label{display:grid;gap:8px;font-size:13px;font-weight:500;color:rgba(255,255,255,.8)}
+      input{width:100%;min-height:48px;padding:10px 18px;font:inherit;color:#fff;background:rgba(255,255,255,.075);border:1px solid rgba(255,255,255,.14);border-radius:999px;outline:none;transition:border-color .18s,background .18s,box-shadow .18s}
+      input::placeholder{color:rgba(255,255,255,.45)}
+      input:focus{border-color:rgba(255,255,255,.4);background:rgba(255,255,255,.11);box-shadow:0 0 0 4px rgba(255,255,255,.09)}
+      button{margin-top:4px;width:100%;min-height:48px;padding:0 20px;font:600 14.5px/1 inherit;letter-spacing:.02em;border:0;border-radius:999px;background:#fff;color:#0a0f14;cursor:pointer;box-shadow:0 12px 30px -6px rgba(0,0,0,.48),0 0 24px rgba(255,255,255,.2);transition:transform .2s,background .18s}
       button:hover{background:#f0f5f8;transform:translateY(-1px)}
       button:active{transform:translateY(0) scale(.985)}
       .error{margin:0;padding:10px 14px;border-radius:14px;background:rgba(255,94,108,.18);border:1px solid rgba(255,128,139,.34);color:#ffc2c8;font-size:13px}
     </style></head>
     <body><main>
       <div class="badge">
-        <span class="mark" aria-hidden="true"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M4 4h14.5A1.5 1.5 0 0 1 20 5.5v2A1.5 1.5 0 0 1 18.5 9H4zm0 7h5.4l5.5 7.5a.94.94 0 0 1-.76 1.5H5.5A1.5 1.5 0 0 1 4 18.5z"/><path d="m15.5 12 4.5 3.35-4.5 3.15z" fill="currentColor"/></svg></span>
-        <div class="title-wrap"><h1>片笺</h1><span class="sub">CLIP INDEX</span></div>
+        <span class="mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><rect x="3" y="3" width="18" height="18" rx="5.5" fill="currentColor" fill-opacity="0.16" stroke="currentColor" stroke-width="1.5"/><path fill="currentColor" d="M10.4 8.65c0-.66.72-1.06 1.28-.72l5.15 3.12c.54.33.54 1.11 0 1.44l-5.15 3.12c-.56.34-1.28-.06-1.28-.72z"/></svg></span>
+        <h1>片笺</h1>
       </div>
       <p class="desc">请输入站点访问口令以进入私人视频收藏库。</p>
       <form action="/login" method="post">
