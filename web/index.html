@@ -2,9 +2,9 @@
 <html lang="zh-CN">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#090a0c">
-  <meta name="description" content="在一个地方收藏、整理和找回 Instagram 和抖音短视频。">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#08080a">
+  <meta name="description" content="在一个地方收藏、整理和找回 Instagram、抖音和本地短视频。">
   <title>片笺 · 视频收藏</title>
   <link rel="manifest" href="/manifest.webmanifest">
   <link rel="apple-touch-icon" href="/icon-180.png">
@@ -14,74 +14,146 @@
 <body>
   <div class="workspace">
     <header class="topbar">
-      <button class="brand" data-action="clear" aria-label="片笺首页"><span class="brand-icon" data-icon="brand"></span><strong>片笺</strong></button>
+      <button class="brand" data-action="clear" aria-label="片笺首页">
+        <span class="brand-icon" data-icon="brand"></span>
+        <span class="brand-copy">
+          <strong>片笺</strong>
+          <span class="brand-sub">CLIP INDEX</span>
+        </span>
+      </button>
       <nav id="library-nav" aria-label="收藏"></nav>
       <div class="top-actions">
         <button class="icon-button" id="export" aria-label="导出备份" title="导出备份" data-icon="download"></button>
-        <button class="secondary" id="downloads" aria-label="下载素材">下载</button>
-        <button class="primary" id="add"><span data-icon="plus"></span>添加视频</button>
+        <button class="secondary top-download" id="downloads" aria-label="下载素材">
+          <span data-icon="external"></span><span>下载</span>
+        </button>
+        <button class="primary" id="add"><span data-icon="plus"></span><span>添加视频</span></button>
       </div>
     </header>
+
     <main>
-      <div class="search-row">
-        <form class="search" id="search-form" role="search">
-          <input id="query" type="search" aria-label="搜索收藏" placeholder="搜索标题、博主或标签">
-          <button class="text-button" id="clear-search" type="button" hidden>清除</button>
-          <button class="icon-button" type="submit" aria-label="搜索" title="搜索" data-icon="search"></button>
-        </form>
-      </div>
+      <section class="command-deck" aria-label="搜索与快捷入口">
+        <div class="search-row">
+          <form class="search" id="search-form" role="search">
+            <span class="search-leading" data-icon="search" aria-hidden="true"></span>
+            <input id="query" type="search" aria-label="搜索收藏" placeholder="搜索标题、博主、分类或 #标签…">
+            <kbd class="search-kbd" aria-hidden="true">/</kbd>
+            <button class="text-button" id="clear-search" type="button" hidden>清除</button>
+            <button class="icon-button search-submit" type="submit" aria-label="搜索" title="搜索" data-icon="next"></button>
+          </form>
+        </div>
+
+        <section id="creator-strip" class="creator-strip" aria-label="常看博主" hidden></section>
+      </section>
+
       <section class="collection" aria-labelledby="directory-title">
-      <div class="collection-head">
-        <div class="collection-title"><h1 id="directory-title">全部收藏</h1><span id="result-count"></span></div>
-        <div id="platforms" class="platforms" role="group" aria-label="按平台筛选"></div>
-      </div>
-      <div class="collection-controls">
-      <div class="filters">
-        <div id="media-filter" class="media-filter" role="group" aria-label="按视频或图片筛选"></div>
-        <div class="filter-tools">
-          <button class="secondary filter-toggle" id="toggle-filters" type="button" aria-expanded="false" aria-controls="advanced-filters">筛选</button>
-          <details class="folder-control" id="folder-control">
-            <summary><span data-icon="folder"></span><span id="folder-label">分类</span><span data-icon="chevron"></span></summary>
-            <div class="folder-menu"><nav id="folder-nav" aria-label="分类"></nav><button class="nav-button" data-organize="folders"><span data-icon="folder"></span>管理分类和标签</button></div>
-          </details>
-          <label class="sort"><select id="sort" aria-label="排序"><option value="relevance">相关程度</option><option value="new">最近收藏</option><option value="old">最早收藏</option><option value="title">标题顺序</option></select><span data-icon="chevron"></span></label>
-          <button class="icon-button" id="density" aria-label="切换紧凑网格" aria-pressed="false" title="切换紧凑网格" data-icon="grid"></button>
+        <div class="collection-head">
+          <div class="collection-title">
+            <h1 id="directory-title">全部收藏</h1>
+            <span id="result-count" class="count-pill"></span>
+          </div>
+          <div id="platforms" class="platforms" role="group" aria-label="按平台筛选"></div>
         </div>
-      </div>
-      <div id="advanced-filters" class="advanced-filters" hidden>
-        <div><strong>类型（可多选）</strong><div class="kind-options" id="kind-filter"></div></div>
-        <div><label for="author-query">博主</label><input id="author-query" type="search" placeholder="搜索博主"><div class="kind-options" id="author-filter"></div></div>
-      </div>
-      <div id="active-filters" class="kind-options"></div>
-      </div>
-      <div class="queue-bar">
-        <div class="queue-actions" aria-label="连续刷片">
-          <button class="secondary" id="random" type="button"><span data-icon="shuffle"></span>随机看</button>
-          <button class="secondary" data-queue="ig"><span data-icon="play"></span>刷全部 Instagram <span class="queue-count" id="queue-ig"></span></button>
-          <button class="secondary" data-queue="dy"><span data-icon="play"></span>刷全部抖音 <span class="queue-count" id="queue-dy"></span></button>
+
+        <div class="collection-controls">
+          <div class="filters">
+            <div id="media-filter" class="media-filter" role="group" aria-label="按视频或图片筛选"></div>
+            <div class="filter-tools">
+              <button class="secondary filter-toggle" id="toggle-filters" type="button" aria-expanded="false" aria-controls="advanced-filters">
+                <span data-icon="sort"></span><span>筛选</span><span id="filter-badge" class="filter-badge" hidden></span>
+              </button>
+              <details class="folder-control" id="folder-control">
+                <summary><span data-icon="folder"></span><span id="folder-label">分类</span><span data-icon="chevron"></span></summary>
+                <div class="folder-menu">
+                  <nav id="folder-nav" aria-label="分类"></nav>
+                  <button class="nav-button folder-manage-btn" data-organize="folders"><span data-icon="folder"></span>管理分类和标签</button>
+                </div>
+              </details>
+              <label class="sort">
+                <select id="sort" aria-label="排序">
+                  <option value="relevance">相关程度</option>
+                  <option value="new">最近收藏</option>
+                  <option value="old">最早收藏</option>
+                  <option value="title">标题顺序</option>
+                </select>
+                <span data-icon="chevron"></span>
+              </label>
+              <button class="icon-button" id="density" aria-label="切换紧凑网格" aria-pressed="false" title="切换紧凑网格" data-icon="grid"></button>
+            </div>
+          </div>
+
+          <div id="advanced-filters" class="advanced-filters" hidden>
+            <div class="advanced-group">
+              <strong>内容类型（可多选）</strong>
+              <div class="kind-options" id="kind-filter"></div>
+            </div>
+            <div class="advanced-group">
+              <div class="advanced-author-head">
+                <label for="author-query">按博主筛选</label>
+                <input id="author-query" type="search" placeholder="输入博主名称过滤…">
+              </div>
+              <div class="kind-options author-scroll" id="author-filter"></div>
+            </div>
+          </div>
+
+          <div id="active-filters" class="kind-options"></div>
         </div>
-        <button class="text-button" id="clear-filters" hidden>清除筛选</button>
-      </div>
-      <div id="directory" aria-live="polite"></div>
-      <div id="pagination" class="pagination"></div>
+
+        <div class="queue-bar">
+          <div class="queue-actions" aria-label="连续刷片">
+            <button class="queue-pill queue-random" id="random" type="button">
+              <span data-icon="shuffle"></span><span>随机刷片</span>
+            </button>
+            <button class="queue-pill queue-ig" data-queue="ig" type="button">
+              <span data-icon="ig"></span><span>刷全部 Instagram</span>
+              <span class="queue-count" id="queue-ig"></span>
+            </button>
+            <button class="queue-pill queue-dy" data-queue="dy" type="button">
+              <span data-icon="dy"></span><span>刷全部抖音</span>
+              <span class="queue-count" id="queue-dy"></span>
+            </button>
+          </div>
+          <button class="text-button clear-all-btn" id="clear-filters" hidden>清除全部筛选</button>
+        </div>
+
+        <div id="directory" aria-live="polite"></div>
+        <div id="pagination" class="pagination"></div>
       </section>
       <noscript>请启用 JavaScript 来管理收藏。</noscript>
     </main>
-    <footer class="main-footer"><span id="footer-text">视频收藏</span></footer>
+
+    <footer class="main-footer">
+      <div class="footer-status">
+        <span class="status-dot" aria-hidden="true"></span>
+        <span id="footer-text">视频收藏</span>
+      </div>
+      <span class="footer-mark">片笺 · Clip Index</span>
+    </footer>
   </div>
-  <dialog id="dialog" aria-labelledby="dialog-title"><div id="dialog-content"></div><div id="dialog-toast" class="toast" role="status" hidden></div></dialog>
+
+  <dialog id="dialog" aria-labelledby="dialog-title">
+    <div id="dialog-content"></div>
+    <div id="dialog-toast" class="toast" role="status" hidden></div>
+  </dialog>
+
   <dialog id="organizer" aria-labelledby="organizer-title">
-    <div class="dialog-head"><h2 id="organizer-title">分类和标签</h2><button id="close-organizer" type="button" class="icon-button" aria-label="关闭" data-icon="close"></button></div>
+    <div class="dialog-head">
+      <h2 id="organizer-title">分类和标签</h2>
+      <button id="close-organizer" type="button" class="icon-button" aria-label="关闭" data-icon="close"></button>
+    </div>
     <div class="organizer-tabs" role="group" aria-label="管理对象">
-      <button class="secondary" type="button" data-organize="folders">分类</button>
-      <button class="secondary" type="button" data-organize="tags">标签</button>
+      <button class="secondary" type="button" data-organize="folders">分类管理</button>
+      <button class="secondary" type="button" data-organize="tags">标签管理</button>
     </div>
     <div id="organizer-content"></div>
   </dialog>
+
   <dialog id="remove-dialog" aria-labelledby="remove-title" aria-describedby="remove-description">
-    <div class="dialog-head"><h2 id="remove-title">取消收藏</h2></div>
+    <div class="dialog-head">
+      <h2 id="remove-title">取消收藏</h2>
+    </div>
     <form class="entry-form" id="remove-form">
-      <p id="remove-description">将从片笺移除「<strong id="remove-item-title"></strong>」。</p>
+      <p id="remove-description">将从片笺移除「<strong id="remove-item-title"></strong>」，此操作不会删除原平台帖子。</p>
       <p class="form-error" role="alert" hidden></p>
       <div class="dialog-actions">
         <button class="secondary" id="keep-collection" type="button" autofocus>保留收藏</button>
@@ -89,13 +161,38 @@
       </div>
     </form>
   </dialog>
+
   <dialog id="frame-dialog" aria-labelledby="frame-title">
-    <div class="dialog-head"><h2 id="frame-title">保存画面</h2><button class="icon-button" id="close-frame" aria-label="返回视频" data-icon="close"></button></div>
-    <img id="frame-image" alt="选中的视频画面">
+    <div class="dialog-head">
+      <h2 id="frame-title">保存画面</h2>
+      <button class="icon-button" id="close-frame" aria-label="返回视频" data-icon="close"></button>
+    </div>
+    <div class="frame-stage">
+      <img id="frame-image" alt="选中的视频画面">
+    </div>
     <p id="frame-status" role="status"></p>
-    <div class="dialog-actions"><button class="secondary" id="frame-back">前移 0.1 秒</button><button class="secondary" id="frame-forward">后移 0.1 秒</button><button class="primary" id="frame-save">保存图片</button></div>
+    <div class="dialog-actions">
+      <button class="secondary" id="frame-back">前移 0.1 秒</button>
+      <button class="secondary" id="frame-forward">后移 0.1 秒</button>
+      <button class="primary" id="frame-save">保存图片</button>
+    </div>
   </dialog>
-  <nav class="mobile-navigation" aria-label="手机导航"><button data-view="all">收藏</button><button data-action="random">随机看</button><button data-action="search-focus">搜索</button></nav>
+
+  <nav class="mobile-navigation" aria-label="手机导航">
+    <button class="mobile-nav-item" data-view="all" aria-current="page">
+      <span data-icon="library"></span><span>收藏</span>
+    </button>
+    <button class="mobile-nav-item" data-action="random">
+      <span data-icon="shuffle"></span><span>随机看</span>
+    </button>
+    <button class="mobile-nav-item" data-action="search-focus">
+      <span data-icon="search"></span><span>搜索</span>
+    </button>
+    <button class="mobile-nav-item mobile-nav-add" data-action="add" aria-label="添加视频">
+      <span data-icon="plus"></span><span>添加</span>
+    </button>
+  </nav>
+
   <div id="toast" class="toast" role="status" hidden></div>
 </body>
 </html>

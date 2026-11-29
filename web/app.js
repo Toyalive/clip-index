@@ -161,7 +161,7 @@ function badge(platform) {
 function cover(item) {
   const poster = mediaFor(item).poster;
   if (poster) return '<span class="cover attached-cover" aria-hidden="true"><img src="' + escaped(poster) + '" alt="" loading="lazy"></span>';
-  return '<span class="cover link-cover ' + item.platform + '" aria-hidden="true"><span>' + icon(item.platform) + '</span></span>';
+  return '<span class="cover link-cover ' + item.platform + '" aria-hidden="true"><span class="link-cover-orb">' + icon(item.platform) + '</span><span class="link-cover-label">' + escaped(platforms[item.platform]) + '</span></span>';
 }
 
 function buttonAttrs(action, id) {
@@ -243,22 +243,62 @@ function render() {
   byId("sort").value = state.sort;
   byId("sort").options[0].disabled = !state.query;
   byId("clear-filters").hidden = !filteredState;
+  renderCreatorStrip(items);
   renderFilters(items);
+  const mobileCollect = document.querySelector('.mobile-navigation [data-view="all"]');
+  if (mobileCollect) {
+    if (state.mode !== "short") mobileCollect.setAttribute("aria-current", "page");
+    else mobileCollect.removeAttribute("aria-current");
+  }
   byId("density").setAttribute("aria-pressed", state.compact);
   byId("density").setAttribute("aria-label", state.compact ? "切换舒展网格" : "切换紧凑网格");
   byId("pagination").innerHTML = filtered.length < 2 ? "" :
-    '<span>' + Math.min(state.limit, filtered.length) + ' / ' + filtered.length + '</span>' +
-    (filtered.length > state.limit ? '<button class="secondary" data-action="more">再看一些</button>' : "");
+    '<span class="pagination-count">' + Math.min(state.limit, filtered.length) + ' / ' + filtered.length + '</span>' +
+    (filtered.length > state.limit ? '<button class="secondary pagination-more" data-action="more">加载更多</button>' : "");
   renderGallery({
     cards: filtered.slice(0, state.limit).map(item => card(item, folders)), compact: state.compact,
     symbols: gallerySymbols,
     empty: filtered.length ? null : {
-      title: filteredState ? "没有匹配结果" : "这里还没有收藏",
-      message: filteredState ? "试试其他搜索词，或清除筛选。" : "粘贴 Instagram 或抖音分享链接，开始收藏。",
+      title: filteredState ? "没有匹配结果" : "开始建立你的片笺",
+      message: filteredState ? "试试更换搜索关键词，或清除当前筛选条件。" : "粘贴 Instagram、抖音分享链接或添加本地短视频，打造沉浸式视觉收藏库。",
       action: filteredState ? "clear" : "add",
-      label: filteredState ? "查看全部收藏" : "添加视频"
+      label: filteredState ? "查看全部收藏" : "添加第一个视频"
     }
   });
+}
+
+function renderCreatorStrip(items) {
+  const strip = byId("creator-strip");
+  if (!strip) return;
+  const creators = new Map();
+  for (const item of items) {
+    const key = authorKey(item);
+    if (!key) continue;
+    const entry = creators.get(key) || {
+      key, label: authorLabel(item), initial: item.details.author.replace(/^@/, "").slice(0, 1).toUpperCase(),
+      platform: item.platform, avatar: "", count: 0
+    };
+    entry.count++;
+    if (!entry.avatar) entry.avatar = avatarSource(item) || "";
+    creators.set(key, entry);
+  }
+  const ranked = [...creators.values()].sort((a, b) => b.count - a.count);
+  if (!ranked.length) {
+    strip.hidden = true;
+    strip.innerHTML = "";
+    return;
+  }
+  strip.hidden = false;
+  strip.innerHTML = '<div class="creator-strip-head"><span class="creator-strip-title">常看博主</span>' +
+    '<span class="count-pill">' + ranked.length + '</span></div>' +
+    '<div class="creator-bubbles" role="list">' + ranked.slice(0, 12).map(creator =>
+      '<button type="button" class="creator-bubble" role="listitem" data-author-page="' + escaped(creator.key) +
+      '" aria-pressed="' + (state.author === creator.key) + '" title="' + escaped(creator.label) + ' · ' + creator.count + ' 条收藏">' +
+      '<span class="creator-ring ' + creator.platform + '"><span class="author-monogram ' + creator.platform + '">' +
+      escaped(creator.initial) + (creator.avatar ? '<img data-author-avatar src="' + escaped(creator.avatar) + '" alt="" loading="lazy" decoding="async">' : '') +
+      '</span><span class="creator-count-badge">' + creator.count + '</span></span>' +
+      '<span class="creator-bubble-name">' + escaped(creator.label) + '</span></button>'
+    ).join("") + '</div>';
 }
 
 function renderAuthors(items) {
@@ -280,12 +320,19 @@ function renderFilters(items) {
   byId("kind-filter").innerHTML = '<button class="tag" data-kind="all" aria-pressed="' + !state.kinds.length + '">全部类型</button>' +
     materialKinds.map(kind => '<button class="tag" data-kind="' + escaped(kind) + '" aria-pressed="' +
       state.kinds.includes(kind) + '">' + escaped(kind) + '</button>').join("");
+  const advancedCount = state.kinds.length + (state.author ? 1 : 0);
+  const badgeEl = byId("filter-badge");
+  if (badgeEl) {
+    badgeEl.hidden = !advancedCount;
+    badgeEl.textContent = String(advancedCount);
+  }
+  byId("toggle-filters")?.classList.toggle("has-active", advancedCount > 0);
   const enabled = [];
-  if (state.tag) enabled.push('<button class="tag" data-tag="' + escaped(state.tag) + '">#' + escaped(state.tag) + ' ×</button>');
-  if (state.author) enabled.push('<button class="tag" data-author-filter="all">@' + escaped(state.author.split(":").slice(1).join(":")) + ' ×</button>');
-  if (state.platform !== "all") enabled.push('<button class="tag" data-platform="all">' + escaped(platforms[state.platform]) + ' ×</button>');
-  if (state.media !== "all") enabled.push('<button class="tag" data-media="all">' + escaped(mediaTypes[state.media]) + ' ×</button>');
-  state.kinds.forEach(kind => enabled.push('<button class="tag" data-kind="' + escaped(kind) + '">' + escaped(kind) + ' ×</button>'));
+  if (state.tag) enabled.push('<button class="tag active-chip" data-tag="' + escaped(state.tag) + '">#' + escaped(state.tag) + ' ×</button>');
+  if (state.author) enabled.push('<button class="tag active-chip" data-author-filter="all">@' + escaped(state.author.split(":").slice(1).join(":")) + ' ×</button>');
+  if (state.platform !== "all") enabled.push('<button class="tag active-chip" data-platform="all">' + escaped(platforms[state.platform]) + ' ×</button>');
+  if (state.media !== "all") enabled.push('<button class="tag active-chip" data-media="all">' + escaped(mediaTypes[state.media]) + ' ×</button>');
+  state.kinds.forEach(kind => enabled.push('<button class="tag active-chip" data-kind="' + escaped(kind) + '">' + escaped(kind) + ' ×</button>'));
   byId("active-filters").innerHTML = enabled.join("");
   byId("clear-search").hidden = !byId("query").value;
   renderAuthors(items);
@@ -294,7 +341,7 @@ function renderFilters(items) {
 function openDialog(title, body) {
   byId("video")?.pause();
   byId("dialog-toast").hidden = true;
-  dialog.classList.remove("viewer", "screening", "short-viewer");
+  dialog.classList.remove("viewer", "screening", "short-viewer", "artist-viewer");
   state.detailId = "";
   state.artist = "";
   state.mode = "";
@@ -533,9 +580,10 @@ function screeningAuthor(item, author, profile) {
   const handle = item.details.authorHandle;
   const profileLabel = handle && handle.toLowerCase() !== item.details.author.toLowerCase() ? "@" + handle :
     platforms[item.platform] + " 主页";
-  return '<div class="detail-author screening-author">' + authorAvatar(item) + '<div><button class="author-link" data-author-page="' +
+  return '<div class="detail-author screening-author">' + authorAvatar(item) + '<div class="screening-author-meta"><button class="author-link" data-author-page="' +
     escaped(author) + '">' + escaped(authorLabel(item)) + '</button>' + (profile ? '<a href="' + escaped(profile) +
-    '" target="_blank" rel="noopener noreferrer">' + escaped(profileLabel) + '</a>' : '') + '</div></div>';
+    '" target="_blank" rel="noopener noreferrer">' + escaped(profileLabel) + '</a>' : '') + '</div><button class="icon-button author-goto" data-author-page="' +
+    escaped(author) + '" aria-label="查看博主全部收藏" title="查看博主全部收藏">' + icon("next") + '</button></div>';
 }
 
 function authorAvatar(item) {
@@ -676,19 +724,25 @@ function artistPage(key, mode = "all", options = {}) {
   const item = items.find(entry => entry.details.authorAvatar) || items[0];
   const types = ["all", "video", "image"];
   const profile = authorProfile(key);
+  const videoCount = items.filter(entry => mediaFor(entry).type === "video").length;
+  const imageCount = items.filter(entry => mediaFor(entry).type === "image").length;
   const scoped = mode === "all" ? items : items.filter(entry => mediaFor(entry).type === mode);
   const trail = options.trail ?? { mode: state.mode, id: state.detailId, artist: state.artist };
-  openDialog(authorLabel(item), '<div class="artist-head">' + authorAvatar(item) + badge(item.platform) +
-    '<p>' + items.length + ' 条收藏 / ' + items.filter(entry => mediaFor(entry).type === "video").length +
-    ' 个视频 / ' + items.filter(entry => mediaFor(entry).type === "image").length + ' 张图片</p>' +
-    (profile ? '<a class="secondary" href="' + escaped(profile) + '" target="_blank" rel="noopener noreferrer">平台主页</a>' : '') +
-    '<button class="text-button" data-action="artist-back">返回</button></div><div class="kind-options">' +
+  openDialog(authorLabel(item), '<div class="artist-head">' +
+    '<div class="artist-identity">' + authorAvatar(item) +
+    '<div class="artist-stats">' + badge(item.platform) +
+    '<div class="artist-metrics"><span><strong>' + items.length + '</strong> 收藏</span><span><strong>' + videoCount +
+    '</strong> 视频</span><span><strong>' + imageCount + '</strong> 图片</span></div></div></div>' +
+    '<div class="artist-actions">' +
+    (profile ? '<a class="secondary" href="' + escaped(profile) + '" target="_blank" rel="noopener noreferrer">' + icon("external") + '平台主页</a>' : '') +
+    '<button class="secondary" data-action="artist-back">返回</button></div></div>' +
+    '<div class="artist-tabs kind-options">' +
     types.map(type => '<button class="tag" data-artist-media="' + type + '" aria-pressed="' + (mode === type) + '">' +
-      mediaTypes[type] + ' ' + (type === "all" ? items.length : items.filter(entry => mediaFor(entry).type === type).length) + '</button>').join("") +
+      mediaTypes[type] + ' <span class="tab-count">' + (type === "all" ? items.length : type === "video" ? videoCount : imageCount) + '</span></button>').join("") +
     '</div>' + (scoped.length ? '<div class="artist-grid">' + scoped.map(entry =>
-      '<button class="related-item"' + buttonAttrs("artist-item", entry.id) + '>' + cover(entry) +
-      '<span>' + escaped(titleOf(entry)) + '</span></button>').join("") + '</div>' : '<p class="empty">还没有这类收藏</p>'));
-  dialog.classList.add("viewer");
+      '<button class="related-item artist-card"' + buttonAttrs("artist-item", entry.id) + '>' + cover(entry) +
+      '<span class="artist-card-title">' + escaped(titleOf(entry)) + '</span></button>').join("") + '</div>' : '<p class="empty">还没有这类收藏</p>'));
+  dialog.classList.add("viewer", "artist-viewer");
   state.artist = key;
   state.artistMedia = mode;
   state.artistTrail = trail;
