@@ -1,0 +1,15 @@
+{
+  "name": "clip-index",
+  "main": "cloudflare.mjs",
+  "compatibility_date": "2026-11-29",
+  "workers_dev": true,
+  "preview_urls": false,
+  "build": { "command": "npm run build" },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "clip-index",
+      "migrations_dir": "drizzle"
+    }
+  ]
+}

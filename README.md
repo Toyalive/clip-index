@@ -18,3 +18,13 @@
 需要 Node.js 24 或以上版本。安装依赖 `npm ci`，运行 `npm run preview:local`，打开 `http://127.0.0.1:4173/`。
 
 收藏数据保存在当前运行环境的 `.local/library.sqlite`，上传的文件由当前浏览器保存。电脑和 Codespaces 各自使用独立收藏库。Codespaces 停止时预览会暂停，重新启动后可以继续。持续对外提供完整网站需要支持 Node.js 或 Worker 的托管服务，GitHub Pages 只能托管静态页面。
+## Cloudflare 正式站
+
+首次发布前，在 Cloudflare Workers 免费计划下建立名为 `clip-index` 的 D1 数据库。项目使用 `drizzle/` 下的迁移初始化数据库，PC 网页和手机 PWA 登录同一账号后从同一个 D1 收藏库读写。
+
+1. 完成 Wrangler 登录后运行 `npx wrangler d1 create clip-index --update-config=false`。已有同名数据库时使用现有数据库。
+2. 运行 `npm run deploy:cloudflare`，应用迁移并发布 Worker。
+3. 在 Worker 的 **Access** 页面保护 **All traffic**，仅允许片笺的使用者登录。认证生效前，Worker 会拒绝访问。
+4. 在 Worker 的 **Settings → Builds** 连接 `Toyalive/clip-index`，仅授权这个私有 GitHub 仓库。生产分支选择 `main`，部署命令填 `npm run deploy:cloudflare`。在部署配置中关闭分支预览构建。
+
+Cloudflare 使用独立数据库。本机的收藏记录和保存在浏览器里的视频文件需要单独迁移。
