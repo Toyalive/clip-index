@@ -57,6 +57,7 @@ const state = {
 };
 const mediaTypes = { all: "全部素材", video: "视频", image: "图片", link: "链接" };
 const playerPrefs = { rate: 1, muted: false, loop: false, volume: 1 };
+const compactShortPlayer = matchMedia("(max-width: 720px)");
 const authorKey = item => item.details?.author ? item.platform + ":" + item.details.author : "";
 const avatarSource = item => {
   const url = item.details?.authorAvatar;
@@ -343,13 +344,23 @@ function player(item, index, count, short = false) {
     '</select>' + icon("chevron") + '</label><div class="audio-tools"><button class="icon-button" id="mute" aria-label="静音">' +
     icon("volume") + '</button><input type="range" id="volume" aria-label="音量" min="0" max="1" step="0.01" value="1"></div>' +
     '<button class="secondary fullscreen-control" id="fullscreen" aria-label="全屏">' + icon("fullscreen") + '<span>全屏</span></button>' : "";
-  return '<div class="screening-main"><header class="screening-bar"><button class="icon-button" data-action="close" aria-label="关闭">' +
-    icon("close") + '</button><span>' + escaped(media.type === "video" ? "视频" : mediaLabel(item)) + '</span>' +
-    (count > 1 ? '<span class="screening-count" aria-label="队列进度" aria-live="polite">' + (index + 1) + ' / ' + count + '</span>' : '') + '</header>' +
+  const closeLabel = short ? "返回收藏" : "关闭";
+  const shortHeading = short ? '<span class="short-mobile short-heading">' +
+    (platforms[state.queueScope] ? '连续播放' : '随机看') + '</span>' : "";
+  const reshuffle = short && state.queueScope === "current" ?
+    '<button class="short-mobile short-reshuffle" data-action="reshuffle">' + icon("shuffle") + '<span>换一批</span></button>' : "";
+  return '<div class="screening-main"><header class="screening-bar"><button class="icon-button screening-close" data-action="close" aria-label="' + closeLabel + '">' +
+    icon("close") + (short ? '<span class="short-mobile">收藏</span>' : '') +
+    '</button><span class="screening-media-label">' + escaped(media.type === "video" ? "视频" : mediaLabel(item)) + '</span>' + shortHeading +
+    (count > 1 ? '<span class="screening-count" aria-label="队列进度" aria-live="polite">' + (index + 1) + ' / ' + count + '</span>' : '') +
+    reshuffle + '</header>' +
     '<div class="player-stage">' + stage + (media.playable ? '<p id="media-notice" class="media-notice" role="status"></p>' +
-      '<div class="screening-timeline"><progress id="played" max="1" value="0" aria-hidden="true"></progress>' +
-      '<input type="range" id="progress" aria-label="视频进度" min="0" max="1" value="0" step="0.01" disabled></div>' : '') +
-    '</div><div class="screening-deck"><div class="player-tools">' + controls + navigatorHtml(index, count, short) + options + '</div></div></div>';
+      '<div class="screening-timeline">' + (short ? '<span class="short-mobile" id="short-elapsed">0:00</span>' : '') +
+      '<div class="screening-scrubber"><progress id="played" max="1" value="0" aria-hidden="true"></progress>' +
+      '<input type="range" id="progress" aria-label="视频进度" min="0" max="1" value="0" step="0.01" disabled></div>' +
+      (short ? '<span class="short-mobile" id="short-duration">—</span>' : '') + '</div>' : '') +
+    '</div>' + (short ? shortSummary(item) : "") +
+    '<div class="screening-deck"><div class="player-tools">' + controls + navigatorHtml(index, count, short) + options + '</div></div></div>';
 }
 
 function bindPlayer(item) {
@@ -360,6 +371,9 @@ function bindPlayer(item) {
   const played = byId("played");
   const playButton = byId("toggle-play");
   const muteButton = byId("mute");
+  const elapsed = byId("short-elapsed");
+  const duration = byId("short-duration");
+  const isCompactFeed = state.mode === "short" && compactShortPlayer.matches;
   const notice = byId("media-notice");
   const time = value => Number.isFinite(value) ? Math.floor(value / 60) + ":" + String(Math.floor(value % 60)).padStart(2, "0") : "—";
   const update = () => {
@@ -370,6 +384,8 @@ function bindPlayer(item) {
     played.max = Number(progress.max);
     played.value = video.currentTime;
     byId("play-time").textContent = time(video.currentTime) + " / " + time(video.duration);
+    if (elapsed) elapsed.textContent = time(video.currentTime);
+    if (duration) duration.textContent = time(video.duration);
     const playbackLabel = video.paused ? "播放" : "暂停";
     if (playButton.getAttribute("aria-label") !== playbackLabel) {
       playButton.setAttribute("aria-label", playbackLabel);
@@ -447,8 +463,13 @@ function bindPlayer(item) {
   if (media.src.startsWith("https://")) video.crossOrigin = "anonymous";
   video.src = media.src;
   update();
-  playButton.focus({ preventScroll: true });
-  video.play().catch(() => {});
+  if (!isCompactFeed) playButton.focus({ preventScroll: true });
+  video.play().catch(error => {
+    if (isCompactFeed && error.name === "NotAllowedError" && byId("video") === video && !video.muted) {
+      video.muted = true;
+      video.play().catch(() => {});
+    }
+  });
 }
 
 function detail(item, options = {}) {
@@ -608,6 +629,18 @@ function startShort(previous, scope = "current") {
     [state.queue[0], state.queue[1]] = [state.queue[1], state.queue[0]];
   }
   shortVideo(state.queue[0], Boolean(previous));
+}
+
+function shortSummary(item) {
+  const author = authorKey(item);
+  const labels = [...(item.details?.kinds ?? []), ...item.tags.map(tag => "#" + tag)];
+  const byline = author ? authorAvatar(item) + '<button class="short-author-name" data-author-page="' +
+    escaped(author) + '">' + escaped(authorLabel(item)) + '</button>' : "";
+  return '<section class="short-mobile short-summary" aria-labelledby="short-title"><div class="short-byline">' +
+    byline + '<span class="short-platform">' + icon(item.platform) + escaped(platforms[item.platform]) + '</span>' +
+    '<button class="short-details"' + buttonAttrs("short-detail", item.id) + '>' + icon("menu") + '详情</button></div>' +
+    '<h2 id="short-title">' + escaped(titleOf(item)) + '</h2>' +
+    (labels.length ? '<p class="short-tags">' + labels.map(escaped).join(" · ") + '</p>' : '') + '</section>';
 }
 
 function shortVideo(item, replace = false, restore = false) {
@@ -1490,7 +1523,7 @@ document.addEventListener("keydown", event => {
   }
 });
 let lastWheel = 0;
-let touchStart = 0;
+let touchStart;
 dialog.addEventListener("wheel", event => {
   if (state.mode !== "short" || frameDialog.open || Math.abs(event.deltaY) < 31 || event.ctrlKey) return;
   event.preventDefault();
@@ -1498,11 +1531,23 @@ dialog.addEventListener("wheel", event => {
   lastWheel = performance.now();
   stepDetail(event.deltaY > 0 ? 1 : -1);
 }, { passive: false });
-dialog.addEventListener("touchstart", event => { touchStart = event.changedTouches[0].clientY; }, { passive: true });
+dialog.addEventListener("touchstart", event => {
+  touchStart = state.mode === "short" && event.touches.length === 1 &&
+    !event.target.closest("button, a, input, select, summary") ? event.changedTouches[0] : null;
+}, { passive: true });
 dialog.addEventListener("touchend", event => {
-  if (state.mode !== "short" || event.target.closest("button, a, input")) return;
-  const delta = touchStart - event.changedTouches[0].clientY;
-  if (Math.abs(delta) > 65) stepDetail(delta > 0 ? 1 : -1);
+  const start = touchStart;
+  touchStart = null;
+  if (!start || state.mode !== "short") return;
+  const end = event.changedTouches[0];
+  const delta = start.clientY - end.clientY;
+  if (Math.abs(delta) > 54 && Math.abs(delta) > Math.abs(start.clientX - end.clientX) * 1.3) {
+    if (event.cancelable) event.preventDefault();
+    stepDetail(delta > 0 ? 1 : -1);
+  }
+}, { passive: false });
+dialog.addEventListener("touchcancel", () => {
+  touchStart = null;
 }, { passive: true });
 document.addEventListener("error", event => {
   if (event.target.matches?.("img[data-author-avatar]")) event.target.hidden = true;
