@@ -339,7 +339,7 @@ function renderFilters(items) {
   renderAuthors(items);
 }
 
-function openDialog(title, body) {
+function openDialog(title, body, headerAction = "") {
   byId("video")?.pause();
   byId("dialog-toast").hidden = true;
   dialog.classList.remove("viewer", "screening", "short-viewer", "artist-viewer");
@@ -347,7 +347,8 @@ function openDialog(title, body) {
   state.artist = "";
   state.mode = "";
   byId("dialog-content").innerHTML = '<div class="dialog-head"><h2 id="dialog-title">' + escaped(title) +
-    '</h2><button class="icon-button" data-action="close" aria-label="关闭">' + icon("close") + '</button></div>' + body;
+    '</h2><div class="dialog-head-actions">' + headerAction +
+    '<button class="icon-button dialog-close" data-action="close" aria-label="关闭">' + icon("close") + '</button></div></div>' + body;
   if (!dialog.open) dialog.showModal();
   (dialog.querySelector("[autofocus]") || dialog.querySelector("button"))?.focus();
 }
@@ -387,11 +388,11 @@ function player(item, index, count, short = false) {
         original(item) + '</div></div>' : '') + '</div>';
   const controls = media.playable ? '<button class="icon-button transport-play" id="toggle-play" aria-label="播放">' +
     icon("play") + '</button><output id="play-time">0:00 / —</output>' : "";
-  const options = media.playable ? '<button class="secondary" id="loop">循环</button><label class="speed-control"><span>速度</span><select id="speed" aria-label="播放速度">' +
+  const options = media.playable ? '<button class="secondary loop-control" id="loop">循环</button><label class="speed-control" title="播放速度"><select id="speed" aria-label="播放速度">' +
     [0.5, 0.75, 1, 1.25, 1.5, 2].map(rate => '<option value="' + rate + '">' + rate + '×</option>').join("") +
     '</select>' + icon("chevron") + '</label><div class="audio-tools"><button class="icon-button" id="mute" aria-label="静音">' +
     icon("volume") + '</button><input type="range" id="volume" aria-label="音量" min="0" max="1" step="0.01" value="1"></div>' +
-    '<button class="secondary fullscreen-control" id="fullscreen" aria-label="全屏">' + icon("fullscreen") + '<span>全屏</span></button>' : "";
+    '<button class="icon-button fullscreen-control" id="fullscreen" aria-label="全屏" title="全屏">' + icon("fullscreen") + '</button>' : "";
   const closeLabel = short ? "返回收藏" : "关闭";
   const shortHeading = short ? '<span class="short-mobile short-heading">' +
     (platforms[state.queueScope] ? '连续播放' : '随机看') + '</span>' : "";
@@ -879,32 +880,36 @@ function edit(item) {
   const media = item ? mediaFor(item) : {};
   const mediaOptions = Object.entries(mediaTypes).slice(1).map(([key, name]) =>
     '<option value="' + key + '"' + ((data.mediaType || "video") === key ? " selected" : "") + ">" + name + "</option>").join("");
-  openDialog(item ? "编辑收藏" : "添加视频", (item ? "" :
-    '<div class="batch-entry"><button class="secondary" type="button" data-action="import-collection">' + icon("library") +
-    '批量导入收藏</button></div>') + '<form class="entry-form" id="entry-form">' +
-    '<label>分享内容或视频链接<textarea autofocus name="link" maxlength="5000" placeholder="粘贴 Instagram 或抖音链接，或者添加本地文件">' +
-    escaped(item?.platform === "local" ? "" : item?.url) + '</textarea></label>' + (typeof offlineRequest === "undefined"
-      ? '<div class="detail-actions"><button type="button" class="secondary" id="read-post">读取原帖资料</button><span id="post-status" class="muted" role="status"></span>' +
-        '<button type="button" class="secondary" id="attach-post-video" hidden>补充视频文件</button></div>' : '') +
-    '<div class="suggest-controls"><button type="button" class="secondary" id="choose-entry-video">' + icon("plus") +
-    '添加本地文件</button><button type="button" class="secondary" id="suggest-entry">识别分类和标签</button>' +
-    '<small id="suggest-file">' + escaped(media.file?.name) + '</small></div>' +
+  const headerAction = item ? "" :
+    '<button class="secondary dialog-head-btn" type="button" data-action="import-collection">' + icon("library") + '<span>批量导入</span></button>';
+  openDialog(item ? "编辑收藏" : "添加视频", '<form class="entry-form" id="entry-form">' +
+    '<label>分享内容或视频链接<textarea autofocus name="link" maxlength="5000" placeholder="粘贴 Instagram 或抖音链接，或者添加本地文件…">' +
+    escaped(item?.platform === "local" ? "" : item?.url) + '</textarea></label>' +
+    '<div class="entry-quickbar">' +
+    (typeof offlineRequest === "undefined"
+      ? '<button type="button" class="secondary" id="read-post">' + icon("search") + '<span>读取原帖资料</span></button>' +
+        '<button type="button" class="secondary" id="attach-post-video" hidden>补充视频文件</button>' : '') +
+    '<button type="button" class="secondary" id="choose-entry-video">' + icon("plus") + '<span>本地文件</span></button>' +
+    '<button type="button" class="secondary" id="suggest-entry">' + icon("sort") + '<span>智能分类</span></button>' +
+    '</div>' +
+    '<div class="entry-status-row"><span id="post-status" class="muted" role="status"></span><small id="suggest-file" class="muted">' +
+    escaped(media.file?.name) + '</small></div>' +
     '<div id="entry-suggestions" class="suggestions" aria-live="polite" hidden></div>' +
-    '<div class="fields"><label>标题<input name="title" maxlength="120" placeholder="选填" value="' +
+    '<div class="fields"><label>标题<input name="title" maxlength="120" placeholder="选填，可自动读取" value="' +
     escaped(item?.title) + '"></label><label>发布日期<input type="date" name="publishedDate" value="' +
-    escaped(publishedDay(data.publishedAt, item?.platform)) + '"><small class="muted">留空时显示添加日期</small></label></div>' +
-    '<div class="fields"><div><div class="entry-label-action"><label for="entry-folder">分类</label>' +
+    escaped(publishedDay(data.publishedAt, item?.platform)) + '"><small class="field-hint">留空时显示添加日期</small></label></div>' +
+    '<div class="fields"><div class="field-col"><div class="entry-label-action"><label for="entry-folder">分类</label>' +
     '<button class="text-button" data-organize="folders" type="button">新建或管理</button></div><select name="folder" id="entry-folder">' +
-    folderOptions(selectedFolder) + '</select></div><div><div class="entry-label-action"><label for="entry-tags">标签</label>' +
+    folderOptions(selectedFolder) + '</select></div><div class="field-col"><div class="entry-label-action"><label for="entry-tags">标签</label>' +
     '<button class="text-button" data-organize="tags" type="button">管理</button></div>' +
     '<input id="entry-tags" name="tags" maxlength="494" placeholder="用逗号分隔" value="' +
     escaped(item?.tags.join("，")) + '"></div></div><div class="fields"><label>媒体类型<select name="mediaType">' +
     mediaOptions + '</select></label><label>博主<input name="author" maxlength="80" placeholder="@账号" value="' + escaped(data.author) +
-    '"></label></div><details class="entry-extra"><summary>内容类型</summary>' +
+    '"></label></div><details class="entry-extra"><summary><span>内容类型</span></summary>' +
     '<fieldset class="edit-kinds"><legend class="visually-hidden">内容类型</legend>' + materialKinds.map(kind =>
       '<label class="inline-check"><input type="checkbox" name="kinds" value="' + escaped(kind) + '"' +
       (data.kinds?.includes(kind) ? " checked" : "") + '>' + escaped(kind) + '</label>').join("") + '</fieldset></details>' +
-    '<details class="entry-extra"><summary>素材文件、封面与原帖资料</summary><div class="entry-form">' +
+    '<details class="entry-extra"><summary><span>素材文件、封面与原帖资料</span></summary><div class="entry-form">' +
     '<label>媒体文件<input name="asset" type="file" accept="video/mp4,video/webm,video/ogg,image/jpeg,image/png,image/webp,image/gif,image/avif">' +
     (media.file ? '<span class="muted">当前文件 ' + escaped(media.file.name) + '</span>' : "") + '</label>' +
     '<label>封面文件<input name="poster" type="file" accept="image/jpeg,image/png,image/webp,image/gif,image/avif"></label>' +
@@ -915,12 +920,12 @@ function edit(item) {
     '<div class="fields"><label>账号<input name="authorHandle" maxlength="80" value="' + escaped(data.authorHandle) +
     '"></label><label>头像地址<input type="url" name="authorAvatar" value="' + escaped(data.authorAvatar) + '"></label></div>' +
     '<label>原帖文字<textarea name="caption" maxlength="3500">' + escaped(data.caption) + '</textarea></label>' +
-    '<p class="muted">上传的文件存于当前浏览器。单独粘贴原帖链接可保存收藏，附上媒体后可在站内播放与下载。</p></div></details>' +
-    '<label>备注<textarea name="note" maxlength="2000" placeholder="记下你想留住的片段">' +
+    '<p class="field-hint">上传的文件存于当前浏览器。单独粘贴原帖链接可保存收藏，附上媒体后可在站内播放与下载。</p></div></details>' +
+    '<label>备注<textarea name="note" maxlength="2000" placeholder="记下你想留住的片段…">' +
     escaped(item?.note) + '</textarea></label><p class="form-error" role="alert" hidden></p><div class="dialog-actions">' +
     (item ? '<button class="text-button danger" type="button"' + buttonAttrs("remove", item.id) + '>取消收藏</button>' : '') +
     '<button class="secondary" type="button" data-action="close">取消</button>' +
-    '<button class="primary" type="submit">保存收藏</button></div></form>');
+    '<button class="primary" type="submit">保存收藏</button></div></form>', headerAction);
   const entry = byId("entry-form");
   const attach = byId("attach-post-video");
   const chooseVideo = () => {
@@ -1447,10 +1452,11 @@ async function downloadItem(item, report = toast) {
 
 function downloads() {
   openDialog("下载素材", '<form class="entry-form" id="download-form">' +
-    '<label>Instagram、抖音分享或媒体直链<textarea name="value" required autofocus maxlength="5000" placeholder="粘贴原帖分享文本或 HTTPS 媒体文件地址"></textarea></label>' +
-    '<p class="muted">已附上媒体的收藏可直接下载。仅有原帖链接时，可打开原帖或在收藏中补充文件。</p>' +
-    '<p class="form-error" role="alert" hidden></p><p id="download-status" role="status"></p><div id="download-result" class="detail-actions"></div>' +
-    '<button type="submit" class="primary">下载</button></form>');
+    '<label>分享链接或媒体直链<textarea name="value" required autofocus maxlength="5000" placeholder="粘贴 Instagram、抖音分享文本或 HTTPS 媒体直链…"></textarea></label>' +
+    '<p class="field-hint">已附上媒体的收藏可直接下载；仅有原帖链接时，可打开原帖或在收藏中补充文件。</p>' +
+    '<p class="form-error" role="alert" hidden></p><p id="download-status" class="dialog-status" role="status"></p><div id="download-result" class="detail-actions"></div>' +
+    '<div class="dialog-actions"><button type="button" class="secondary" data-action="close">取消</button>' +
+    '<button type="submit" class="primary">' + icon("download") + '<span>开始下载</span></button></div></form>');
   byId("download-form").addEventListener("submit", event => preparedSubmit(event, async fields => {
     const status = byId("download-status");
     const result = byId("download-result");
