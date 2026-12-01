@@ -7,6 +7,9 @@
   "routes": [
     { "pattern": "clip.speedai.top", "custom_domain": true }
   ],
+  "vars": {
+    "RESOLVE_PROXY_URL": "https://clip-index-cdvn.vercel.app"
+  },
   "build": { "command": "npm run build" },
   "d1_databases": [
     {
