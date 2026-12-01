@@ -2,6 +2,6 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": null,
   "installCommand": "echo skip",
-  "buildCommand": "mkdir -p .vercel-empty",
+  "buildCommand": "mkdir -p .vercel-empty && printf 'User-agent: *\\nDisallow: /\\n' > .vercel-empty/robots.txt",
   "outputDirectory": ".vercel-empty"
 }

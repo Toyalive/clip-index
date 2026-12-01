@@ -10,7 +10,11 @@ export default async function handler(req, res) {
   if (expectedToken && req.headers["x-proxy-token"] !== expectedToken) {
     return res.status(401).json({ error: "Unauthorized" });
   }
-  const url = typeof req.body?.url === "string" ? req.body.url : "";
+  let body = req.body;
+  if (typeof body === "string") {
+    try { body = JSON.parse(body); } catch { body = null; }
+  }
+  const url = typeof body?.url === "string" ? body.url : "";
   const link = url.length <= 5000 ? parseLink(url) : null;
   if (!link || link.platform === "local") {
     return res.status(400).json({ error: "请输入有效的 Instagram 或抖音原帖链接。" });
