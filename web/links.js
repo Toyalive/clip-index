@@ -78,7 +78,12 @@ export function parseLink(text) {
     if (url.username || url.password || url.port) continue;
     const host = url.hostname.toLowerCase();
     if (["instagram.com", "www.instagram.com", "m.instagram.com"].includes(host)) {
-      const match = url.pathname.match(/^\/(reels?|p|tv)\/([A-Za-z0-9_-]{3,80})\/?$/);
+      const share = url.pathname.match(/^\/share\/(?:(reels?|p|tv)\/)?([A-Za-z0-9_-]{3,80})\/?$/);
+      if (share) {
+        const kind = share[1] ? (share[1] === "reels" ? "reel" : share[1]) + "/" : "";
+        return { platform: "ig", key: "ig:short:" + share[2], url: "https://www.instagram.com/share/" + kind + share[2] };
+      }
+      const match = url.pathname.match(/^\/(?:[A-Za-z0-9_.]{1,30}\/)?(reels?|p|tv)\/([A-Za-z0-9_-]{3,80})\/?$/);
       if (match) {
         const kind = match[1] === "reels" ? "reel" : match[1];
         return { platform: "ig", key: "ig:" + match[2], url: "https://www.instagram.com/" + kind + "/" + match[2] + "/" };

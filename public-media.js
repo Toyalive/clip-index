@@ -268,7 +268,7 @@ export function douyinPageMedia(html, base, itemId) {
 export async function resolvePublicMedia(link) {
   const initial = safeHttps(link.url);
   const douyin = link.platform === "dy";
-  const shortcode = link.platform === "ig" && link.key.slice(3);
+  const instagram = link.platform === "ig";
   let canonical = link;
   let landed = initial;
   const observe = url => {
@@ -284,7 +284,10 @@ export async function resolvePublicMedia(link) {
     const html = await readPublicResponse(response, "text/html");
     const og = parseLink(String(base)) ? advertisedMedia(html, base) : {};
     const itemId = douyin && canonical.key.match(/^dy:(\d+)$/)?.[1];
-    if (shortcode) return { ...instagramPreview(og), ...instagramPageMedia(html, base, shortcode) };
+    if (instagram) {
+      const shortcode = canonical.key.match(/^ig:(?!short:)([A-Za-z0-9_-]+)$/)?.[1];
+      return shortcode ? { ...instagramPreview(og), ...instagramPageMedia(html, base, shortcode) } : instagramPreview(og);
+    }
     const body = itemId ? douyinPageMedia(html, base, itemId) : {};
     return { ...og, ...body, author: body.author || og.author, video: body.video || og.video, cover: body.cover || og.cover,
       title: body.title || og.title, caption: body.caption || og.caption };
@@ -293,8 +296,9 @@ export async function resolvePublicMedia(link) {
   const direct = directId ? await douyinPublicDetail(directId).catch(() => ({})) : {};
   if (direct.video && direct.cover && direct.caption && direct.author) return { ...direct, url: link.url };
   const first = await lookup(initial, douyin ? 6500 : 5500).catch(() => ({}));
-  if (shortcode && !first.video && !link.url.includes("/p/")) {
-    const embed = await lookup(new URL("embed/captioned/", link.url), 3500).catch(() => ({}));
+  const shortcode = instagram && canonical.key.match(/^ig:(?!short:)([A-Za-z0-9_-]+)$/)?.[1];
+  if (shortcode && !first.video && !canonical.url.includes("/p/")) {
+    const embed = await lookup(new URL("embed/captioned/", canonical.url), 3500).catch(() => ({}));
     return { ...first, ...Object.fromEntries(Object.entries(embed).filter(([, value]) => value)), url: canonical.url };
   }
   const itemId = douyin && canonical.key.match(/^dy:(\d+)$/)?.[1];

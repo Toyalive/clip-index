@@ -131,6 +131,9 @@ test("normalizes publication dates without using the saved date as a fallback", 
 test("normalizes both platforms and rejects unsafe direct URLs", () => {
   assert.equal(parseLink("抖音分享 https://v.douyin.com/shortCode/ 快来看看").platform, "dy");
   assert.equal(parseLink("https://instagram.com/reels/AbCd/?tracking=1").url, "https://www.instagram.com/reel/AbCd/");
+  assert.equal(parseLink("https://www.instagram.com/share/EIPwGfLXm")?.key, "ig:short:EIPwGfLXm");
+  assert.equal(parseLink("https://www.instagram.com/share/reel/EIPwGfLXm/")?.url, "https://www.instagram.com/share/reel/EIPwGfLXm");
+  assert.equal(parseLink("https://www.instagram.com/some.creator/reel/AbCd/")?.url, "https://www.instagram.com/reel/AbCd/");
   assert.equal(parseLink("https://instagram.com.example.org/reel/AbCd/"), null);
   assert.equal(normalizeDetails({ mediaUrl: "javascript:alert(1)", coverUrl: "http://example.org/a.jpg" }).mediaUrl, "");
   assert.equal(normalizeDetails({ coverUrl: "http://example.org/a.jpg" }).coverUrl, "");

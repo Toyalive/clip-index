@@ -15,7 +15,7 @@ async function readBody(request) {
 }
 
 async function resolveShortLink(link) {
-  if (!link.key.startsWith("dy:short:")) return link;
+  if (!link.key.includes(":short:")) return link;
   const timeout = AbortSignal.timeout(1600);
   let url = link.url;
   try {
@@ -25,12 +25,12 @@ async function resolveShortLink(link) {
       const location = response.headers.get("Location");
       if (!location) break;
       const next = parseLink(new URL(location, url).href);
-      if (!next || next.platform !== "dy") break;
-      if (!next.key.startsWith("dy:short:")) return next;
+      if (!next || next.platform !== link.platform) break;
+      if (!next.key.includes(":short:")) return next;
       url = next.url;
     }
   } catch {
-    // Save the share link even when Douyin cannot be reached.
+    // Save the share link even when the platform cannot be reached.
   }
   return link;
 }
