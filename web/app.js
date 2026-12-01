@@ -997,7 +997,7 @@ function edit(item) {
         .filter(([, value]) => !value).map(([label]) => label);
       const fromShare = (shared.title && !post.title) || (shared.author && !post.author);
       status.textContent = post.lookupError ?
-        (fromShare ? "已从分享文案填入可用资料。暂时无法读取原帖，仍可保存链接。" : "暂时无法读取原帖，仍可保存链接。") :
+        (fromShare ? "已从分享文案填入可用资料。" + post.lookupError : post.lookupError) :
         missing.length ? (fromShare ? "已从分享文案填入可用资料。" : "") +
           "此次读取未返回" + missing.join("、") + "。可保存已取得的资料。" : "已读取原帖资料、博主头像和视频。";
       attach.hidden = Boolean(entry.elements.mediaUrl.value || entry.elements.asset.files.length || media.playable);

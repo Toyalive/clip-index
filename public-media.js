@@ -271,8 +271,10 @@ export async function resolvePublicMedia(link) {
   const instagram = link.platform === "ig";
   let canonical = link;
   let landed = initial;
+  let blocked = false;
   const observe = url => {
     landed = url;
+    if (url.pathname.startsWith("/accounts/login")) blocked = true;
     const discovered = parseLink(url.href) ||
       (url.pathname.startsWith("/accounts/login") ? parseLink(new URL(url.searchParams.get("next") || "", url).href) : null);
     if (discovered?.platform === link.platform && !discovered.key.includes(":short:")) canonical = discovered;
@@ -281,6 +283,7 @@ export async function resolvePublicMedia(link) {
     const response = await follow(url, target => platformHosts.has(target?.hostname), {
       headers: { Accept: "text/html", ...extraHeaders }, signal: AbortSignal.timeout(timeout)
     }, observe);
+    if ([401, 403, 429].includes(response.status)) blocked = true;
     const base = response.url || landed;
     const html = await readPublicResponse(response, "text/html");
     const og = parseLink(String(base)) ? advertisedMedia(html, base) : {};
@@ -307,6 +310,9 @@ export async function resolvePublicMedia(link) {
     if (!data.video && !data.cover) {
       const crawler = await lookup(canonical.url, 3500, { "User-Agent": "facebookexternalhit/1.1" }).catch(() => ({}));
       data = { ...data, ...Object.fromEntries(Object.entries(crawler).filter(([, value]) => value)) };
+    }
+    if (blocked && !data.video && !data.cover && !data.title && !data.author) {
+      throw new Error("Instagram 拦截了当前云端服务器的公开读取（需登录验证），仍可直接保存链接或手动上传视频。");
     }
     return { ...data, url: canonical.url };
   }

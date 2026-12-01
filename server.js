@@ -146,7 +146,7 @@ async function api(request, db, pathname, owner) {
       const link = typeof data.url === "string" && parseLink(data.url);
       if (!link || link.platform === "local") return fail("请输入 Instagram 或抖音原帖链接。");
       return resolvePublicMedia(link).then(result => json(result))
-        .catch(() => fail("暂时无法读取平台公开资料。可以打开原帖或附上媒体文件。", 422));
+        .catch(error => fail(error?.message || "暂时无法读取平台公开资料。可以打开原帖或附上媒体文件。", 422));
     }
     if (pathname === "/api/library/folders" && method === "POST") return createFolder(db, owner, data);
     if (folderMatch && method === "PATCH") return renameFolder(db, owner, folderMatch[1], data);
