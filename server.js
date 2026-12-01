@@ -14,7 +14,29 @@ async function readBody(request) {
   return data && typeof data === "object" && !Array.isArray(data) ? data : null;
 }
 
-async function resolveShortLink(link) {
+async function resolveViaProxy(link, env) {
+  const endpoint = typeof env?.RESOLVE_PROXY_URL === "string" ? env.RESOLVE_PROXY_URL.trim() : "";
+  if (!endpoint) return null;
+  try {
+    const base = new URL(endpoint);
+    if (base.protocol !== "https:") return null;
+    const target = base.pathname.endsWith("/api/resolve") ? base.href : base.origin + base.pathname.replace(/\/+$/, "") + "/api/resolve";
+    const headers = { "Content-Type": "application/json" };
+    if (env.RESOLVE_PROXY_TOKEN) headers["X-Proxy-Token"] = env.RESOLVE_PROXY_TOKEN;
+    const response = await fetch(target, {
+      method: "POST",
+      headers,
+      body: JSON.stringify({ url: link.url }),
+      signal: AbortSignal.timeout(9500)
+    });
+    if (!response.ok) return null;
+    return await response.json();
+  } catch {
+    return null;
+  }
+}
+
+async function resolveShortLink(link, env) {
   if (!link.key.includes(":short:")) return link;
   const timeout = AbortSignal.timeout(1600);
   let url = link.url;
@@ -33,6 +55,11 @@ async function resolveShortLink(link) {
     }
   } catch {
     // Save the share link even when the platform cannot be reached.
+  }
+  if (link.platform === "ig" && env?.RESOLVE_PROXY_URL) {
+    const proxied = await resolveViaProxy(link, env);
+    const resolved = proxied?.url ? parseLink(proxied.url) : null;
+    if (resolved && resolved.platform === link.platform && !resolved.key.includes(":short:")) return resolved;
   }
   return link;
 }
@@ -84,7 +111,7 @@ async function updateTag(db, owner, input) {
   return json({ affected: changed.results.length });
 }
 
-async function saveItem(db, owner, input, id) {
+async function saveItem(db, owner, input, id, env) {
   let link = typeof input.url === "string" && input.url.length <= 5000 && parseLink(input.url);
   if (!link) return fail("请输入有效的 Instagram 或抖音视频链接，或添加本地媒体。");
   const { title, note, tags, folder } = input;
@@ -98,7 +125,7 @@ async function saveItem(db, owner, input, id) {
   }
   const current = id && await db.prepare("SELECT url, details FROM items WHERE id = ? AND owner = ?").bind(id, owner).first();
   if (id && !current) return fail("找不到该收藏。", 404);
-  if (current?.url !== link.url) link = await resolveShortLink(link);
+  if (current?.url !== link.url) link = await resolveShortLink(link, env);
   const details = normalizeDetails(input.details ?? (current ? JSON.parse(current.details) : {}));
   const values = [link.key, link.url, link.platform, title.trim(), folder || null, JSON.stringify([...new Set(tags)]), note.trim(), JSON.stringify(details)];
   let row;
@@ -115,7 +142,7 @@ async function saveItem(db, owner, input, id) {
   return json({ item: itemView(row) }, id ? 200 : 201);
 }
 
-async function api(request, db, pathname, owner) {
+async function api(request, db, pathname, owner, env) {
   if (!owner) return fail("请先登录。", 401);
   if (!db) return fail("收藏库暂时不可用。", 503);
   const method = request.method;
@@ -145,14 +172,18 @@ async function api(request, db, pathname, owner) {
     if (pathname === "/api/library/resolve" && method === "POST") {
       const link = typeof data.url === "string" && parseLink(data.url);
       if (!link || link.platform === "local") return fail("请输入 Instagram 或抖音原帖链接。");
+      if (link.platform === "ig" && env?.RESOLVE_PROXY_URL) {
+        const proxied = await resolveViaProxy(link, env);
+        if (proxied && (proxied.video || proxied.cover || proxied.title || proxied.author)) return json(proxied);
+      }
       return resolvePublicMedia(link).then(result => json(result))
         .catch(error => fail(error?.message || "暂时无法读取平台公开资料。可以打开原帖或附上媒体文件。", 422));
     }
     if (pathname === "/api/library/folders" && method === "POST") return createFolder(db, owner, data);
     if (folderMatch && method === "PATCH") return renameFolder(db, owner, folderMatch[1], data);
     if (pathname === "/api/library/tags" && method === "PATCH") return updateTag(db, owner, data);
-    if (pathname === "/api/library/items" && method === "POST") return saveItem(db, owner, data);
-    if (match && method === "PUT") return saveItem(db, owner, data, match[1]);
+    if (pathname === "/api/library/items" && method === "POST") return saveItem(db, owner, data, undefined, env);
+    if (match && method === "PUT") return saveItem(db, owner, data, match[1], env);
     if (match && method === "PATCH") {
       if (typeof data.starred !== "boolean") return fail("星标状态无效。");
       const row = await db.prepare("UPDATE items SET starred = ? WHERE id = ? AND owner = ? RETURNING " + itemColumns)
@@ -169,7 +200,7 @@ export function createSite(assets) {
       const { pathname } = new URL(request.url);
       if (pathname.startsWith("/api/")) {
         try {
-          return await api(request, env.DB, pathname, request.headers.get("oai-authenticated-user-id"));
+          return await api(request, env.DB, pathname, request.headers.get("oai-authenticated-user-id"), env);
         } catch (error) {
           console.error("Library request failed", error.name);
           return fail("收藏库暂时不可用，请稍后重试。", 503);
