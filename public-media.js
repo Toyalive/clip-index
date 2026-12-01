@@ -273,12 +273,13 @@ export async function resolvePublicMedia(link) {
   let landed = initial;
   const observe = url => {
     landed = url;
-    const discovered = parseLink(url.href);
+    const discovered = parseLink(url.href) ||
+      (url.pathname.startsWith("/accounts/login") ? parseLink(new URL(url.searchParams.get("next") || "", url).href) : null);
     if (discovered?.platform === link.platform && !discovered.key.includes(":short:")) canonical = discovered;
   };
-  const lookup = async (url, timeout) => {
+  const lookup = async (url, timeout, extraHeaders = {}) => {
     const response = await follow(url, target => platformHosts.has(target?.hostname), {
-      headers: { Accept: "text/html" }, signal: AbortSignal.timeout(timeout)
+      headers: { Accept: "text/html", ...extraHeaders }, signal: AbortSignal.timeout(timeout)
     }, observe);
     const base = response.url || landed;
     const html = await readPublicResponse(response, "text/html");
@@ -297,9 +298,17 @@ export async function resolvePublicMedia(link) {
   if (direct.video && direct.cover && direct.caption && direct.author) return { ...direct, url: link.url };
   const first = await lookup(initial, douyin ? 6500 : 5500).catch(() => ({}));
   const shortcode = instagram && canonical.key.match(/^ig:(?!short:)([A-Za-z0-9_-]+)$/)?.[1];
-  if (shortcode && !first.video && !canonical.url.includes("/p/")) {
-    const embed = await lookup(new URL("embed/captioned/", canonical.url), 3500).catch(() => ({}));
-    return { ...first, ...Object.fromEntries(Object.entries(embed).filter(([, value]) => value)), url: canonical.url };
+  if (instagram) {
+    let data = first;
+    if (shortcode && !data.video && (!canonical.url.includes("/p/") || !data.cover)) {
+      const embed = await lookup(new URL("embed/captioned/", canonical.url), 3500).catch(() => ({}));
+      data = { ...data, ...Object.fromEntries(Object.entries(embed).filter(([, value]) => value)) };
+    }
+    if (!data.video && !data.cover) {
+      const crawler = await lookup(canonical.url, 3500, { "User-Agent": "facebookexternalhit/1.1" }).catch(() => ({}));
+      data = { ...data, ...Object.fromEntries(Object.entries(crawler).filter(([, value]) => value)) };
+    }
+    return { ...data, url: canonical.url };
   }
   const itemId = douyin && canonical.key.match(/^dy:(\d+)$/)?.[1];
   let data = { ...first, ...direct };

@@ -24,7 +24,9 @@ async function resolveShortLink(link) {
       if (!(response.status >= 300 && response.status < 400)) break;
       const location = response.headers.get("Location");
       if (!location) break;
-      const next = parseLink(new URL(location, url).href);
+      const redirected = new URL(location, url);
+      const next = parseLink(redirected.href) ||
+        (redirected.pathname.startsWith("/accounts/login") ? parseLink(new URL(redirected.searchParams.get("next") || "", redirected).href) : null);
       if (!next || next.platform !== link.platform) break;
       if (!next.key.includes(":short:")) return next;
       url = next.url;
