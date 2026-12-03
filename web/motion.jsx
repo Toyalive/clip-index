@@ -182,7 +182,7 @@ function MotionTile({ card, index, symbols }) {
             )}
           </div>
 
-          <div className="tile-top-actions">
+          <div className="tile-top-actions tile-twin-capsule">
             <button
               type="button"
               className="tile-orb-btn tile-star-btn"
@@ -246,7 +246,7 @@ function MotionTile({ card, index, symbols }) {
 
             <button
               type="button"
-              className="card-open-orb"
+              className={"card-open-orb" + (card.playable ? " is-play" : "")}
               aria-label={card.playable ? "播放 " + card.title : "查看 " + card.title}
               title={card.playable ? "站内播放" : "查看详情"}
               data-action="detail"

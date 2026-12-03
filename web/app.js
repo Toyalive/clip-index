@@ -5,7 +5,7 @@ import { suggestFromText, suggestFromVideo } from "./suggestions.js";
 import { collectionLinks, importedMediaType } from "./batch-import.js";
 
 const icons = {
-  brand: '<rect x="3" y="3" width="18" height="18" rx="5.5" fill="currentColor" fill-opacity="0.16" stroke="currentColor" stroke-width="1.5"/><path fill="currentColor" stroke="none" d="M10.4 8.65c0-.66.72-1.06 1.28-.72l5.15 3.12c.54.33.54 1.11 0 1.44l-5.15 3.12c-.56.34-1.28-.06-1.28-.72z"/>',
+  brand: '<path d="M7.6 5.4c0-1.05 1.14-1.7 2.04-1.17l9.7 5.7c.9.53.9 1.81 0 2.34l-9.7 5.7c-.9.53-2.04-.12-2.04-1.17V5.4Z" fill="currentColor" fill-opacity="0.16" stroke="currentColor" stroke-width="1.65" stroke-linejoin="round"/><path d="M10.4 8.3l6.1 3.7-6.1 3.7V8.3Z" stroke="currentColor" stroke-opacity="0.55" stroke-width="1.2" stroke-linejoin="round"/>',
   library: '<rect x="3.5" y="4.5" width="7" height="7" rx="2"/><rect x="13.5" y="4.5" width="7" height="7" rx="2"/><rect x="3.5" y="14.5" width="7" height="5" rx="1.8"/><rect x="13.5" y="14.5" width="7" height="5" rx="1.8"/>',
   inbox: '<path d="M4.5 12.5h4.2l1.5 2.4a1 1 0 0 0 .85.47h1.9a1 1 0 0 0 .85-.47l1.5-2.4h4.2"/><path d="M5.7 5.5h12.6a2 2 0 0 1 1.94 1.52l1.26 5.1v4.38a2.5 2.5 0 0 1-2.5 2.5H5a2.5 2.5 0 0 1-2.5-2.5v-4.38l1.26-5.1A2 2 0 0 1 5.7 5.5z"/>',
   star: '<path d="M12 3.6l2.45 4.96a.8.8 0 0 0 .6.44l5.48.8-3.96 3.86a.8.8 0 0 0-.23.71l.93 5.45-4.9-2.58a.8.8 0 0 0-.74 0l-4.9 2.58.93-5.45a.8.8 0 0 0-.23-.71L3.47 9.8l5.48-.8a.8.8 0 0 0 .6-.44z"/>',
@@ -260,7 +260,7 @@ function render() {
     cards: filtered.slice(0, state.limit).map(item => card(item, folders)), compact: state.compact,
     symbols: gallerySymbols,
     empty: filtered.length ? null : {
-      title: filteredState ? "没有匹配结果" : "开始建立你的片笺",
+      title: filteredState ? "没有匹配结果" : "开始建立你的帧库",
       message: filteredState ? "试试更换搜索关键词，或清除当前筛选条件。" : "粘贴 Instagram、抖音分享链接或添加本地短视频，打造沉浸式视觉收藏库。",
       action: filteredState ? "clear" : "add",
       label: filteredState ? "查看全部收藏" : "添加第一个视频"
@@ -1408,7 +1408,7 @@ function fileName(item, blob) {
     ["video/mp4", "mp4"], ["video/webm", "webm"], ["video/ogg", "ogv"], ["image/jpeg", "jpg"],
     ["image/png", "png"], ["image/webp", "webp"], ["image/gif", "gif"], ["image/avif", "avif"]
   ]);
-  return (titleOf(item).replace(/[\\/:*?"<>|]/g, "-").slice(0, 100) || "片笺素材") +
+  return (titleOf(item).replace(/[\\/:*?"<>|]/g, "-").slice(0, 100) || "帧库素材") +
     "." + (type.get(blob.type.split(";")[0]) || "bin");
 }
 
@@ -1483,13 +1483,13 @@ function downloads() {
     if (!item && !direct) throw new Error("请粘贴 Instagram、抖音分享链接或有效的 HTTPS 媒体文件地址。");
     try {
       const blob = await downloadItem(item || {
-        id: "", title: "片笺素材", details: { mediaType: "video", mediaUrl: direct }
+        id: "", title: "帧库素材", details: { mediaType: "video", mediaUrl: direct }
       }, message => { status.textContent = message; });
       const again = document.createElement("button");
       again.type = "button";
       again.className = "secondary";
       again.textContent = "再次保存";
-      again.addEventListener("click", () => downloadBlob(blob, fileName(item || { title: "片笺素材" }, blob)));
+      again.addEventListener("click", () => downloadBlob(blob, fileName(item || { title: "帧库素材" }, blob)));
       result.append(again);
     } catch (error) {
       status.textContent = "";
@@ -1540,7 +1540,7 @@ byId("frame-back").addEventListener("click", () => updateFrame(frameSession.vide
 byId("frame-forward").addEventListener("click", () => updateFrame(frameSession.video.currentTime + 0.1));
 byId("frame-save").addEventListener("click", () => {
   if (!frameSession?.blob) return;
-  downloadBlob(frameSession.blob, "片笺画面-" + frameSession.video.currentTime.toFixed(2) + "s.png");
+  downloadBlob(frameSession.blob, "帧库画面-" + frameSession.video.currentTime.toFixed(2) + "s.png");
   byId("frame-status").textContent += " · 已交给浏览器保存 PNG";
 });
 frameDialog.addEventListener("close", frameClosed);
@@ -1553,7 +1553,7 @@ byId("export").addEventListener("click", async () => {
     const url = URL.createObjectURL(new Blob([payload], { type: "application/json" }));
     const link = document.createElement("a");
     link.href = url;
-    link.download = "片笺-收藏备份-" + new Date().toISOString().slice(0, 10) + ".json";
+    link.download = "帧库-收藏备份-" + new Date().toISOString().slice(0, 10) + ".json";
     link.click();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
     toast("已导出收藏资料。附加的本地媒体需另存。");
@@ -1710,6 +1710,6 @@ render();
 load();
 if (location.protocol !== "file:" && window.isSecureContext && "serviceWorker" in navigator) {
   window.addEventListener("load", () => {
-    navigator.serviceWorker.register("/sw.js").catch(error => console.warn("片笺安装服务启动失败", error));
+    navigator.serviceWorker.register("/sw.js").catch(error => console.warn("帧库安装服务启动失败", error));
   });
 }
